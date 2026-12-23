@@ -15,25 +15,26 @@ xcrun simctl install "$device" "$app"
 
 running() { [[ "$(xcrun simctl spawn "$device" launchctl list)" == *org.avioncito.game* ]]; }
 
-explain() { # why the app stopped
-  cat "$out"/*.txt || true
-  xcrun simctl spawn "$device" log show --last 3m --style compact \
-    --predicate 'process == "Avioncito" AND messageType >= error OR eventMessage CONTAINS "org.avioncito.game" AND eventMessage CONTAINS "exit"' | tail -60 | cut -c1-600
-  sleep 30
-  python3 "$(dirname "$0")/crash-summary.py" ~/Library/Logs/DiagnosticReports/Avioncito*.ips || true
+explain() { # launch arguments: runs the app again under the debugger and prints where it stops
+  local pid
+  # shellcheck disable=SC2086
+  pid=$(xcrun simctl launch --terminate-running-process --wait-for-debugger "$device" org.avioncito.game $1 | awk '{print $NF}')
+  xcrun lldb --batch -p "$pid" -o continue -k "thread info" -k "thread backtrace" -k "frame variable" -k quit 2>&1 | tail -80 | cut -c1-500 &
+  local debugger=$!
+  (sleep 150; kill $debugger) 2> /dev/null &
+  wait $debugger || true
 }
 
 capture() { # name, launch arguments, then the seconds to wait before each picture
   local name=$1 args=$2; shift 2
   # shellcheck disable=SC2086
-  xcrun simctl launch --terminate-running-process --stdout="$PWD/$out/$name-out.txt" --stderr="$PWD/$out/$name-err.txt" \
-    "$device" org.avioncito.game $args
+  xcrun simctl launch --terminate-running-process "$device" org.avioncito.game $args
   local n=1
   for wait in "$@"; do
     sleep "$wait"
     if ! running; then
       echo "The app stopped during $name"
-      explain
+      explain "$args"
       exit 1
     fi
     xcrun simctl io "$device" screenshot "$out/$name-$n.png"
