@@ -4,7 +4,7 @@ import RealityKit
 import SwiftUI
 
 struct GameView: View {
-    @Bindable var game: Game
+    let game: Game
     @State private var stage = Stage()
     @State private var subscription: EventSubscription?
     @State private var framesUntilEffect = 3
@@ -36,24 +36,24 @@ struct GameView: View {
                 }
             }
             .ignoresSafeArea()
-            // Tapping only starts, resumes or skips. It never steers.
+            // Tapping only skips the intro or takes off. It never steers.
             Color.clear.contentShape(Rectangle()).ignoresSafeArea()
-                .onTapGesture { if game.phase != .paused { game.tap() } }
+                .onTapGesture { game.tapScreen() }
             overlay
             // Hides the grey frames before the dot effect starts.
             if !isReady { Color.black.ignoresSafeArea() }
         }
         .background(.black)
-        .onChange(of: scenePhase) { _, phase in if phase != .active { game.pause() } }
+        .onChange(of: scenePhase) { _, phase in if phase != .active { game.openMenu() } }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
     }
 
     @ViewBuilder private var overlay: some View {
         switch game.phase {
         case .intro: EmptyView()
-        case .title: title
+        case .title: if game.titleMenuIsOpen { OptionsMenu(game: game) } else { title }
         case .playing: hud
-        case .paused: pauseMenu
+        case .paused: OptionsMenu(game: game)
         case .lost: result("The wind won")
         case .won: result("You crossed the observatory")
         }
@@ -61,14 +61,25 @@ struct GameView: View {
 
     private var title: some View {
         VStack(spacing: 0) {
+            HStack {
+                Spacer()
+                menuButton
+            }
             Spacer()
-            Plate { Text("Tilt to take off") }
+            Plate { Text("Tilt to take off") }.allowsHitTesting(false)
             Plate(size: 13) {
                 Text("A free, open-source, unofficial tribute, inspired by Glider 4.0 by John Calhoun. Not for sale, not in any app store.")
                     .multilineTextAlignment(.center)
             }
+            .allowsHitTesting(false)
         }
-        .allowsHitTesting(false)
+    }
+
+    private var menuButton: some View {
+        Button { game.openMenu() } label: {
+            Plate { Text("Menu").frame(minWidth: 60, minHeight: 34) }.contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
     }
 
     private var hud: some View {
@@ -81,34 +92,91 @@ struct GameView: View {
             .allowsHitTesting(false)
             Spacer()
             Plate { Text("\(game.session.score)") }.allowsHitTesting(false)
-            Button { game.pause() } label: { Plate { Image(systemName: "pause.fill") } }
-                .accessibilityLabel("Pause")
+            menuButton
         }
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    private var pauseMenu: some View {
+    private func result(_ title: String) -> some View {
         Plate {
-            VStack(spacing: 14) {
-                Text("Paused").font(.pixel(28))
-                Button("Screen shake: \(game.shakeEnabled ? "on" : "off")") { game.shakeEnabled.toggle() }
-                    .frame(minHeight: 44)
-                Button("Keep flying") { game.tap() }
-                    .frame(minHeight: 44)
+            VStack(spacing: 10) {
+                Text(title).font(.pixel(28))
+                Text("Score \(game.session.score)")
+                HStack(spacing: 10) {
+                    MenuItem("Fly again") { game.restart() }
+                    MenuItem("Quit to title") { game.quitToTitle() }
+                }
             }
-            .frame(width: 260)
+            .frame(width: 400)
+        }
+    }
+}
+
+/// Options, and the way out of a flight.
+private struct OptionsMenu: View {
+    let game: Game
+    @State private var justCalibrated = false
+
+    var body: some View {
+        let settings = game.settings, inFlight = game.phase == .paused
+        Plate {
+            VStack(spacing: 8) {
+                Text(inFlight ? "Paused" : "Options").font(.pixel(26))
+                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+                    GridRow {
+                        MenuItem("Music: \(word(settings.music))") { settings.music.toggle() }
+                        MenuItem("Sound: \(word(settings.effects))") { settings.effects.toggle() }
+                    }
+                    GridRow {
+                        MenuItem("Vibration: \(word(settings.vibration))") { settings.vibration.toggle() }
+                        MenuItem("Screen shake: \(word(settings.shake))") { settings.shake.toggle() }
+                    }
+                    GridRow {
+                        MenuItem("Tilt: \(settings.tilt.rawValue)") { settings.tilt = settings.tilt.next }
+                        MenuItem(justCalibrated ? "Level set" : "Set level now") {
+                            game.calibrate()
+                            justCalibrated = true
+                        }
+                    }
+                    if inFlight {
+                        GridRow {
+                            MenuItem("Restart") { game.restart() }
+                            MenuItem("Quit to title") { game.quitToTitle() }
+                        }
+                    }
+                }
+                MenuItem(inFlight ? "Keep flying" : "Back", inverted: true) { game.closeMenu() }
+            }
+            .frame(width: 440)
         }
     }
 
-    private func result(_ title: String) -> some View {
-        Plate {
-            VStack(spacing: 8) {
-                Text(title).font(.pixel(28))
-                Text("Score \(game.session.score)")
-                Text("Tap to fly again")
-            }
+    private func word(_ on: Bool) -> String { on ? "on" : "off" }
+}
+
+/// A square button in the style of the plates.
+private struct MenuItem: View {
+    let label: String
+    let inverted: Bool
+    let action: () -> Void
+
+    init(_ label: String, inverted: Bool = false, action: @escaping () -> Void) {
+        self.label = label
+        self.inverted = inverted
+        self.action = action
+    }
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(.pixel(18))
+                .foregroundStyle(inverted ? .white : .black)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(inverted ? .black : .white)
+                .border(.black, width: 2)
+                .contentShape(Rectangle())
         }
-        .allowsHitTesting(false)
+        .buttonStyle(.plain)
     }
 }
 

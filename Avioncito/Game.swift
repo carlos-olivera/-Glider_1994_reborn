@@ -11,12 +11,12 @@ final class Game {
     private(set) var session: Session
     /// Changes when a new run starts, so that the stage knows to rebuild.
     private(set) var runNumber = 0
-    var shakeEnabled: Bool {
-        didSet { UserDefaults.standard.set(!shakeEnabled, forKey: "shakeOff") }
-    }
+    let settings: Settings
+    /// The options are open over the title. In flight, `paused` shows them.
+    private(set) var titleMenuIsOpen = false
     @ObservationIgnored private(set) var introTime = 0.0
-    @ObservationIgnored private let tilt = Tilt()
-    @ObservationIgnored private let sound = Sound()
+    @ObservationIgnored private let tilt: Tilt
+    @ObservationIgnored private let sound: Sound
     /// Set by launch argument `-demo <room>`, to capture screenshots and check rooms by eye.
     @ObservationIgnored private var pilot: Pilot?
     @ObservationIgnored private var restTime = 0.0
@@ -26,7 +26,10 @@ final class Game {
     init() {
         let rooms: [Room]
         do { rooms = try RoomLibrary.load() } catch { fatalError("rooms.json is missing or invalid: \(error)") }
-        shakeEnabled = !UserDefaults.standard.bool(forKey: "shakeOff")
+        let settings = Settings()
+        self.settings = settings
+        tilt = Tilt(settings: settings)
+        sound = Sound(settings: settings)
         let demo = UserDefaults.standard.string(forKey: "demo").flatMap(Int.init)
         let first = demo.flatMap { rooms.indices.contains($0) ? $0 : nil }
         session = Session(rooms: rooms, startAt: first ?? 0)
@@ -59,6 +62,7 @@ final class Game {
             if introTime >= IntroModel.length { showTitle() }
             return
         }
+        guard !titleMenuIsOpen else { return levelTime = 0 }
         // Holding the phone level and then tilting it takes off, with no need to touch the screen.
         let lean = abs(tilt.controls.lean)
         if lean < 0.2 { levelTime += dt }
@@ -103,6 +107,7 @@ final class Game {
     }
 
     private func takeOff() {
+        titleMenuIsOpen = false
         session = Session(rooms: session.rooms)
         runNumber += 1
         restTime = 0
@@ -110,20 +115,37 @@ final class Game {
         phase = .playing
     }
 
-    func tap() {
+    /// A tap outside every button.
+    func tapScreen() {
         switch phase {
         case .intro: showTitle()
-        case .title, .lost, .won: takeOff()
-        case .paused:
-            tilt.calibrate()
-            phase = .playing
-        case .playing: break
+        case .title: if !titleMenuIsOpen { takeOff() }
+        case .playing, .paused, .lost, .won: break
         }
     }
 
-    func pause() {
-        guard phase == .playing else { return }
-        phase = .paused
-        sound.music(nil)
+    func openMenu() {
+        switch phase {
+        case .playing:
+            phase = .paused
+            sound.music(nil)
+        case .title: titleMenuIsOpen = true
+        case .intro, .paused, .lost, .won: break
+        }
     }
+
+    func closeMenu() {
+        levelTime = 0
+        titleMenuIsOpen = false
+        guard phase == .paused else { return }
+        tilt.calibrate()
+        phase = .playing
+    }
+
+    /// Takes the way the phone is held now as level flight.
+    func calibrate() { tilt.calibrate() }
+
+    func restart() { takeOff() }
+
+    func quitToTitle() { showTitle() }
 }

@@ -44,6 +44,8 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
         move = clamp((uv0 - old) * u.motion, -.05, .05);
     }
     float near = -c.z, blur = clamp(abs(near - u.focus) / max(near, .1) * u.defocus, 0.0, 1.0);
+    // The camera follows the plane, so what is beside the plane hardly smears.
+    move *= mix(.15, 1.0, smoothstep(.4, 2.0, abs(near - u.focus)));
 
     // Moving air smears what is behind it: sideways for a gust, upwards in a column.
     // A gust leaves the flight plane sharp, so that the plane and its obstacles stay readable.

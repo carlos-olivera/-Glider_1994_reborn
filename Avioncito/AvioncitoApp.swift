@@ -11,7 +11,6 @@ struct AvioncitoApp: App {
             GameView(game: game)
                 .statusBarHidden()
                 .persistentSystemOverlays(.hidden)
-                .defersSystemGestures(on: .all)
                 .preferredColorScheme(.dark)
         }
     }

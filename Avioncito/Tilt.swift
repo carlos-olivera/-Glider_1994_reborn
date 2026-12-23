@@ -11,8 +11,10 @@ final class Tilt {
     private let motion = CMMotionManager()
     /// How far the phone leans back when the player holds it at rest.
     private var neutral: Double?
+    private let settings: Settings
 
-    private static let fullLean = 0.36
+    init(settings: Settings) { self.settings = settings }
+
     private static let deadZone = 0.03
     private static let diveAngle = 0.35
 
@@ -41,7 +43,7 @@ final class Tilt {
         let pitch = atan2(-g.z, down)
         let level = neutral ?? pitch
         neutral = level
-        let push = max(abs(right) - Self.deadZone, 0) / (Self.fullLean - Self.deadZone)
+        let push = max(abs(right) - Self.deadZone, 0) / (settings.tilt.fullLean - Self.deadZone)
         return Controls(lean: min(push, 1) * (right < 0 ? -1 : 1), dive: pitch - level > Self.diveAngle)
     }
 

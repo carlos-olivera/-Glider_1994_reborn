@@ -61,7 +61,7 @@ final class Stage {
     func update(game: Game, events: [Flight.Event], dt: TimeInterval, calm: Bool) {
         let dt = Float(min(dt, 0.05))
         clock += dt
-        shake.intensity = game.shakeEnabled && !calm ? 1 : 0
+        shake.intensity = game.settings.shake && !calm ? 1 : 0
         let showIntro = game.phase == .intro || game.phase == .title
         intro.root.isEnabled = showIntro
         world.isEnabled = !showIntro
