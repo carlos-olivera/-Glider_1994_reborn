@@ -43,25 +43,28 @@ final class RoomModel {
         }
     }
 
+    /// Darker than the plane and the furniture, so that both stand out.
+    private static let wall: Float = 0.45
+
     private func buildShell() {
         let w = Float(room.width), h = Float(room.height), back: Float = -3.2
         var s = Blocks()
-        s.box(w, 0.4, 9, at: [w / 2, -0.2, 0.5], 0.75)
+        s.box(w, 0.4, 9, at: [w / 2, -0.2, 0.5], 0.4)
         s.box(w, 0.4, 5, at: [w / 2, h + 0.2, -1], 0.2)
-        for i in 0..<Int(w / 2) { s.box(0.05, 0.02, 9, at: [Float(i) * 2 + 1, 0.005, 0.5], 0.2) }
-        s.box(w, 1.6, 0.3, at: [w / 2, 0.8, back], 0.8)
-        s.box(w, 0.9, 0.3, at: [w / 2, h - 0.45, back], 0.8)
-        s.box(w, 0.16, 0.6, at: [w / 2, 1.66, back + 0.1], 1)
+        for i in 0..<Int(w / 2) { s.box(0.05, 0.02, 9, at: [Float(i) * 2 + 1, 0.005, 0.5], 0.08) }
+        s.box(w, 1.6, 0.3, at: [w / 2, 0.8, back], Self.wall)
+        s.box(w, 0.9, 0.3, at: [w / 2, h - 0.45, back], Self.wall)
+        s.box(w, 0.16, 0.6, at: [w / 2, 1.66, back + 0.1], 0.8)
         let bay = w / 4
         for i in 0..<4 {
             let x = (Float(i) + 0.5) * bay
             for side in [-1, 1] as [Float] {
-                s.box(0.75, h, 0.36, at: [x + side * (bay / 2 - 0.375), h / 2, back], 0.8)
-                s.box(0.1, h - 2, 0.1, at: [x + side * 0.42, h / 2 + 0.3, back], 0.8)
+                s.box(0.75, h, 0.36, at: [x + side * (bay / 2 - 0.375), h / 2, back], Self.wall)
+                s.box(0.1, h - 2, 0.1, at: [x + side * 0.42, h / 2 + 0.3, back], Self.wall)
             }
-            root.addChild(Props.rod(h, 0.2, at: [x - bay / 2, h / 2, back + 0.4], 1))
-            for y in [0.15, h - 0.3] { s.box(0.7, 0.3, 0.7, at: [x - bay / 2, y, back + 0.4], 1) }
-            for j in 1..<4 { s.box(bay - 1.4, 0.1, 0.1, at: [x, 1.6 + Float(j) * 1.6, back], 0.8) }
+            root.addChild(Props.rod(h, 0.2, at: [x - bay / 2, h / 2, back + 0.4], 0.7))
+            for y in [0.15, h - 0.3] { s.box(0.7, 0.3, 0.7, at: [x - bay / 2, y, back + 0.4], 0.7) }
+            for j in 1..<4 { s.box(bay - 1.4, 0.1, 0.1, at: [x, 1.6 + Float(j) * 1.6, back], Self.wall) }
             for k in 0..<7 {
                 let a = Float(i * 7 + k * 13), size: Float = k.isMultiple(of: 3) ? 0.16 : 0.09
                 s.box(size, size, size, at: [x + sin(a) * 1.3, 5 + cos(a * 1.7) * 2.7, back - 1.2], 1, glow: 3)

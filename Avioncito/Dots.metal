@@ -12,9 +12,9 @@ struct DotUniforms {
 constexpr sampler soft(filter::linear, address::clamp_to_edge);
 constexpr sampler exact(filter::nearest, address::clamp_to_edge);
 
-// Position in front of the camera. RealityKit's depth is 1 at the near plane and 0 at infinity.
+// Position in front of the camera. RealityKit's depth is 1 at the near plane and 0 at the far one.
 static float3 eyeAt(depth2d<float> depth, constant DotUniforms &u, float2 uv) {
-    float4 p = u.unproject * float4(uv.x * 2 - 1, 1 - uv.y * 2, max(depth.sample(exact, uv), 0.003), 1);
+    float4 p = u.unproject * float4(uv.x * 2 - 1, 1 - uv.y * 2, depth.sample(exact, uv), 1);
     return p.xyz / p.w;
 }
 
@@ -49,7 +49,7 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
     float3 eye = u.toWorld[3].xyz, ray = eye + (world - eye) * clamp(u.focus / near, 0.0, 1.0);
     float inside = u.column.w * smoothstep(u.column.y * 1.25, u.column.y * .7, abs(ray.x - u.column.x))
         * step(ray.y, u.column.z) * step(u.focus - .6, near);
-    move += float2(.085 * u.wind * step(u.focus - 1.5, near), 0) + float2(0, .05 * (1 - u.hot)) * inside;
+    move += float2(.06 * u.wind * step(u.focus - 1.5, near), 0) + float2(0, .05 * (1 - u.hot)) * inside;
     float2 shimmer = float2((sin(ray.y * 5 - u.clock * 9) + .5 * sin(ray.y * 11 - u.clock * 14)) * inside * u.hot * .0055, 0);
 
     float sum = 0, weight = 0;

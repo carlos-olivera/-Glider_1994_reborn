@@ -29,7 +29,7 @@ final class Stage {
     private var lastCamera: float4x4?
 
     /// How much of the flight plane an iPhone's wide screen shows per metre of distance.
-    private static let viewWidthPerMetre: Float = 1.7
+    private static let viewWidthPerMetre: Float = 1.8
 
     init() {
         camera.camera.fieldOfViewInDegrees = 45
@@ -115,7 +115,7 @@ final class Stage {
         }
         index = session.roomIndex
         showNeighbours()
-        eye = [left + 8.6, 5, 10]
+        eye = [left + 9.4, 5, 10.4]
         heading = 0
         wind = 1
         lastCamera = nil
@@ -177,12 +177,14 @@ final class Stage {
         hero.propeller.orientation *= .x(dt * (12 + 9 * abs(vx)))
         hero.root.isEnabled = f.status != .crashed
 
-        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, 3.9), 5.8) + 0.4, 9.6 + hypot(vx, vy) * 0.3)
+        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, 4), 5) + 0.2, 10.4 + hypot(vx, vy) * 0.2)
         // Keeps the ends of the row at the edges of a wide screen, not in the middle of it.
         let reach = want.z * Self.viewWidthPerMetre / 2, width = parts.reduce(0) { $0 + Float($1.room.width) }
-        want.x = min(max(want.x, reach), max(width - reach, reach))
+        let inside = reach...max(width - reach, reach)
+        want.x = min(max(want.x, inside.lowerBound), inside.upperBound)
         eye += (want - eye) * min(dt * 2.6, 1)
-        camera.look(at: [eye.x * 0.75 + x * 0.25, eye.y - 0.5, 0], from: eye, relativeTo: nil)
+        let aim = min(max(eye.x * 0.75 + x * 0.25, inside.lowerBound), inside.upperBound)
+        camera.look(at: [aim, eye.y - 0.25, 0], from: eye, relativeTo: nil)
         look.focusDistance = distance(eye, hero.root.position)
         look.focusStrength = 0.7
         if let l = f.room.lifts.first(where: { abs(f.position.x - $0.x) < $0.width * 1.5 && $0.isBlowing(at: f.time) }) {

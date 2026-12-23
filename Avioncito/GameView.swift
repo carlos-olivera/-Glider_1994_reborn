@@ -27,6 +27,8 @@ struct GameView: View {
                 // RealityKit stops the app if an effect is set before the view has drawn.
                 // Launch argument `-plain YES` shows the scene as RealityKit lights it.
                 if framesUntilEffect == 0, !UserDefaults.standard.bool(forKey: "plain") {
+                    // With antialiasing on, RealityKit drops the depth that the blur and outlines need.
+                    content.renderingEffects.antialiasing = .none
                     content.renderingEffects.customPostProcessing = .effect(stage.dots)
                 }
             }
