@@ -21,7 +21,11 @@ jobs:
             CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error|warning: |BUILD" || { grep -E "error:" build.log; exit 1; }
       - name: Take screenshots
         run: ./scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Avioncito.app shots
+      - name: Keep crash reports
+        if: failure()
+        run: cp ~/Library/Logs/DiagnosticReports/Avioncito* shots/ || echo "No crash reports"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: screenshots
           path: shots
