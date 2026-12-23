@@ -3,23 +3,29 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  ios:
+  build:
     runs-on: macos-26-intel
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Test the game rules
         run: swift test --package-path AvioncitoCore
       - name: Build for the simulator
-        run: |
-          set -o pipefail
-          xcodebuild -project Avioncito.xcodeproj -scheme Avioncito -configuration Debug \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error|warning: |BUILD" || { grep -E "error:" build.log; exit 1; }
-      - name: Take screenshots
+        run: ./scripts/build.sh
+
+  # RealityKit needs a real GPU, which the simulator only has on Apple silicon.
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: ./scripts/build.sh
+      - name: Run the app and take screenshots
         run: ./scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Avioncito.app shots
       - name: Show screenshots in the log
         if: always()

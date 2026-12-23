@@ -4,3 +4,6 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 Package.resolved
+build/
+build.log
+shots/
