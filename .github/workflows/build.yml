@@ -23,7 +23,12 @@ jobs:
         run: ./scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Avioncito.app shots
       - name: Keep crash reports
         if: failure()
-        run: cp ~/Library/Logs/DiagnosticReports/Avioncito* shots/ || echo "No crash reports"
+        run: |
+          cp ~/Library/Logs/DiagnosticReports/Avioncito*.ips shots/
+          python3 scripts/crash-summary.py shots/*.ips
+      - name: Show screenshots in the log
+        if: always()
+        run: for f in shots/*.png; do echo "PNG $f $(base64 -i "$f")"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
