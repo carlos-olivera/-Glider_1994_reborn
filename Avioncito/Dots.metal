@@ -46,10 +46,11 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
     float near = -c.z, blur = clamp(abs(near - u.focus) / max(near, .1) * u.defocus, 0.0, 1.0);
 
     // Moving air smears what is behind it: sideways for a gust, upwards in a column.
+    // A gust leaves the flight plane sharp, so that the plane and its obstacles stay readable.
     float3 eye = u.toWorld[3].xyz, ray = eye + (world - eye) * clamp(u.focus / near, 0.0, 1.0);
     float inside = u.column.w * smoothstep(u.column.y * 1.25, u.column.y * .7, abs(ray.x - u.column.x))
         * step(ray.y, u.column.z) * step(u.focus - .6, near);
-    move += float2(.06 * u.wind * step(u.focus - 1.5, near), 0) + float2(0, .05 * (1 - u.hot)) * inside;
+    move += float2(.05 * u.wind * step(u.focus + 1, near), 0) + float2(0, .05 * (1 - u.hot)) * inside;
     float2 shimmer = float2((sin(ray.y * 5 - u.clock * 9) + .5 * sin(ray.y * 11 - u.clock * 14)) * inside * u.hot * .0055, 0);
 
     float sum = 0, weight = 0;
@@ -59,7 +60,7 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
         // Never narrower than one game pixel, so nothing thin flickers between samples.
         float2 at = uv0 + shimmer + disc * max(float2(size.y / size.x, 1) * blur * .016, px * .5) + move * (t - .5);
         float z = -eyeAt(depth, u, at).z;
-        float w = z < near - .5 && blur > .02 ? max(clamp(abs(z - u.focus) / z * u.defocus, 0.0, 1.0), .04) : 1.0;
+        float w = z < near - .5 ? max(clamp(abs(z - u.focus) / z * u.defocus, 0.0, 1.0), .04) : 1.0;
         sum += lum(color, at) * w;
         weight += w;
     }

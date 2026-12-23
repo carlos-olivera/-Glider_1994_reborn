@@ -17,6 +17,8 @@ final class Stage {
     private let air = Air()
     private let hero = Props.plane()
     private let end: Entity
+    /// The night sky past the last exit.
+    private let outside: Entity
     private var parts: [RoomModel] = []
     private var index = 0
     private var left: Float = 0
@@ -39,10 +41,17 @@ final class Stage {
         sun.light.intensity = 1400
         sun.shadow = .init(maximumDistance: 26, depthBias: 2)
         end = Props.box(0.3, 9, 5, at: [-0.15, 4.5, -1], 0.45)
+        var stars = Blocks()
+        for i in 0..<50 {
+            let size: Float = i.isMultiple(of: 5) ? 0.16 : 0.08
+            stars.box(size, size, size, at: [0.8 + Float(i * 37 % 50) * 0.16, 0.4 + Float(i * 23 % 50) * 0.18, -4.4 - Float(i % 3)], 1, glow: 3)
+        }
+        outside = stars.entity()
         hero.root.scale = .init(repeating: 1.6)
         for lamp in lamps { lamp.light.attenuationRadius = 9 }
         ([camera, sun, intro.root, world, air.root] + lamps).forEach { root.addChild($0) }
         world.addChild(end)
+        world.addChild(outside)
         world.addChild(hero.root)
         world.isEnabled = false
     }
@@ -85,7 +94,7 @@ final class Stage {
     private func show(intro t: Float, dt: Float, calm: Bool, look: inout DotEffect.Look) {
         if t > IntroModel.gustTime, !introGusted {
             introGusted = true
-            air.gust(x: -4, y: 3, spread: 5, count: 120)
+            air.gust(x: -4, y: 3, spread: 5, count: 70)
             shake.hit(0.7)
         }
         air.update(dt)
@@ -113,6 +122,7 @@ final class Stage {
             part.passed = i < session.roomIndex
             x += Float(part.room.width)
         }
+        outside.position.x = x
         index = session.roomIndex
         showNeighbours()
         eye = [left + 9.4, 5, 10.4]
@@ -165,7 +175,7 @@ final class Stage {
         sun.look(at: [x + 2, 1, -2], from: [x - 5, 11, 9], relativeTo: nil)
         air.dust(around: x, dt: dt)
         air.update(dt)
-        wind = max(wind - dt * 0.9, 0)
+        wind = max(wind - dt * 1.6, 0)
         look.wind = wind
 
         lean += (-0.16 * vx - lean) * min(dt * 6, 1)

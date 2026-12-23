@@ -37,6 +37,8 @@ struct GameView: View {
             Color.clear.contentShape(Rectangle()).ignoresSafeArea()
                 .onTapGesture { if game.phase != .paused { game.tap() } }
             overlay
+            // Hides the grey frames before the dot effect starts.
+            if framesUntilEffect > 0 { Color.black.ignoresSafeArea() }
         }
         .background(.black)
         .onChange(of: scenePhase) { _, phase in if phase != .active { game.pause() } }
