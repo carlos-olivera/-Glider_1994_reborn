@@ -51,7 +51,7 @@ struct GameView: View {
     @ViewBuilder private var overlay: some View {
         switch game.phase {
         case .intro: EmptyView()
-        case .title: if game.titleMenuIsOpen { OptionsMenu(game: game) } else { title }
+        case .title: if !game.levelProblems.isEmpty { LevelProblems(game: game) } else if game.titleMenuIsOpen { OptionsMenu(game: game) } else { title }
         case .playing: hud
         case .paused: OptionsMenu(game: game)
         case .lost: result("The wind won")
@@ -66,7 +66,7 @@ struct GameView: View {
                 menuButton
             }
             Spacer()
-            Plate { Text("Tilt to take off") }.allowsHitTesting(false)
+            Plate { Text(game.usesOwnLevels ? "Your levels: tilt to take off" : "Tilt to take off") }.allowsHitTesting(false)
             Plate(size: 13) {
                 Text("A free, open-source, unofficial tribute, inspired by Glider 4.0 by John Calhoun. Not for sale, not in any app store.")
                     .multilineTextAlignment(.center)
@@ -84,7 +84,7 @@ struct GameView: View {
 
     private var hud: some View {
         HStack(alignment: .top, spacing: 0) {
-            Plate { Text(game.session.flight.room.name(language: "en")) }.allowsHitTesting(false)
+            Plate { Text(game.session.flight.room.name) }.allowsHitTesting(false)
             Plate {
                 Text(String(repeating: "●", count: game.session.lives) + String(repeating: "○", count: Session.livesPerRun - game.session.lives))
                     .accessibilityLabel("\(game.session.lives) planes left")
@@ -112,6 +112,29 @@ struct GameView: View {
     }
 }
 
+/// Shown instead of the title when the player's level file cannot be flown.
+private struct LevelProblems: View {
+    let game: Game
+
+    var body: some View {
+        Plate(size: 15) {
+            VStack(spacing: 8) {
+                Text("\(Levels.fileName) has mistakes").font(.pixel(24))
+                ScrollView {
+                    Text(game.levelProblems.map { "• \($0)" }.joined(separator: "\n"))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .frame(maxHeight: 170)
+                HStack(spacing: 8) {
+                    MenuItem("Read it again") { game.restart() }
+                    MenuItem("Built-in levels") { game.flyBuiltInLevels() }
+                }
+            }
+            .frame(width: 560)
+        }
+    }
+}
+
 /// Options, and the way out of a flight.
 private struct OptionsMenu: View {
     let game: Game
@@ -120,9 +143,9 @@ private struct OptionsMenu: View {
     var body: some View {
         let settings = game.settings, inFlight = game.phase == .paused
         Plate {
-            VStack(spacing: 8) {
-                Text(inFlight ? "Paused" : "Options").font(.pixel(26))
-                Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            VStack(spacing: 5) {
+                Text(inFlight ? "Paused" : "Options").font(.pixel(22))
+                Grid(horizontalSpacing: 6, verticalSpacing: 5) {
                     GridRow {
                         MenuItem("Music: \(word(settings.music))") { settings.music.toggle() }
                         MenuItem("Sound: \(word(settings.effects))") { settings.effects.toggle() }
@@ -137,6 +160,9 @@ private struct OptionsMenu: View {
                             game.calibrate()
                             justCalibrated = true
                         }
+                    }
+                    GridRow {
+                        MenuItem("Start in: \(game.firstRoomName)") { game.chooseNextFirstRoom() }.gridCellColumns(2)
                     }
                     if inFlight {
                         GridRow {

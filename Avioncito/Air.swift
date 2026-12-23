@@ -58,7 +58,7 @@ final class Air {
         while debt > 1 {
             debt -= 1
             let k = random(0, 1), line = k > 0.45, speed = Float(lift.strength) * (0.8 + k * 0.7), w = Float(lift.width) * 0.45
-            add(Particle(p: [x + random(-w, w), 0.8, random(-0.6, 0.6)], v: [0, speed, 0], life: (Float(lift.top) - 0.8) / speed,
+            add(Particle(p: [x + random(-w, w), Float(lift.bottom) + 0.8, random(-0.6, 0.6)], v: [0, speed, 0], life: max(Float(lift.top - lift.bottom) - 0.8, 0) / speed,
                          radius: line ? 0.024 : 0.05, stretch: line ? 0.16 : 0.02, swirl: 0.9, phase: k * 40))
         }
     }

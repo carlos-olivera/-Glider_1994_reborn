@@ -14,6 +14,12 @@ final class Game {
     let settings: Settings
     /// The options are open over the title. In flight, `paused` shows them.
     private(set) var titleMenuIsOpen = false
+    /// What is wrong with the player's level file. Empty when it can be flown.
+    private(set) var levelProblems: [String] = []
+    private(set) var usesOwnLevels = false
+    /// The room where the next run starts, to try one room without flying the ones before.
+    private(set) var firstRoom = 0
+    @ObservationIgnored private var rooms: [Room]
     @ObservationIgnored private(set) var introTime = 0.0
     @ObservationIgnored private let tilt: Tilt
     @ObservationIgnored private let sound: Sound
@@ -24,8 +30,9 @@ final class Game {
     @ObservationIgnored private var arcWasLive = false
 
     init() {
-        let rooms: [Room]
-        do { rooms = try RoomLibrary.load() } catch { fatalError("rooms.json is missing or invalid: \(error)") }
+        let rooms = Levels.builtIn()
+        Levels.shareOriginal()
+        self.rooms = rooms
         let settings = Settings()
         self.settings = settings
         tilt = Tilt(settings: settings)
@@ -38,6 +45,7 @@ final class Game {
             phase = .playing
         }
         tilt.start()
+        if first == nil { reloadLevels() }
     }
 
     /// One frame. Returns what happened so that the stage can react.
@@ -62,7 +70,7 @@ final class Game {
             if introTime >= IntroModel.length { showTitle() }
             return
         }
-        guard !titleMenuIsOpen else { return levelTime = 0 }
+        guard !titleMenuIsOpen, levelProblems.isEmpty else { return levelTime = 0 }
         // Holding the phone level and then tilting it takes off, with no need to touch the screen.
         let lean = abs(tilt.controls.lean)
         if lean < 0.2 { levelTime += dt }
@@ -107,8 +115,28 @@ final class Game {
     }
 
     private func takeOff() {
+        reloadLevels()
+        guard levelProblems.isEmpty else { return showTitle() }
+        fly()
+    }
+
+    /// Reads the player's level file again, or the built-in levels if there is none.
+    private func reloadLevels() {
+        do {
+            rooms = try Levels.load()
+            usesOwnLevels = Levels.hasOwnFile
+            levelProblems = []
+        } catch let error as LevelFile.Invalid {
+            levelProblems = error.problems
+        } catch {
+            levelProblems = ["Cannot read \(Levels.fileName): \(error.localizedDescription)"]
+        }
+        if !rooms.indices.contains(firstRoom) { firstRoom = 0 }
+    }
+
+    private func fly() {
         titleMenuIsOpen = false
-        session = Session(rooms: session.rooms)
+        session = Session(rooms: rooms, startAt: firstRoom)
         runNumber += 1
         restTime = 0
         tilt.calibrate()
@@ -119,7 +147,7 @@ final class Game {
     func tapScreen() {
         switch phase {
         case .intro: showTitle()
-        case .title: if !titleMenuIsOpen { takeOff() }
+        case .title: if !titleMenuIsOpen, levelProblems.isEmpty { takeOff() }
         case .playing, .paused, .lost, .won: break
         }
     }
@@ -148,4 +176,17 @@ final class Game {
     func restart() { takeOff() }
 
     func quitToTitle() { showTitle() }
+
+    var firstRoomName: String { rooms[firstRoom].name }
+
+    func chooseNextFirstRoom() { firstRoom = (firstRoom + 1) % rooms.count }
+
+    /// Flies the built-in levels when the player's file has mistakes.
+    func flyBuiltInLevels() {
+        rooms = Levels.builtIn()
+        usesOwnLevels = false
+        levelProblems = []
+        firstRoom = 0
+        fly()
+    }
 }

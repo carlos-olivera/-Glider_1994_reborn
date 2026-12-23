@@ -1,0 +1,101 @@
+{
+  "format": 1,
+  "rooms": [
+    {
+      "id": "vestibule", "name": "Vestibule",
+      "width": 16, "height": 9,
+      "start": {"x": 1, "y": 6.5},
+      "exit": {"bottom": 3, "top": 7, "opensWith": "nothing"},
+      "elements": [
+        {"id": "A1", "type": "lamp", "x": 4, "air": {"width": 1.6, "top": 7.6, "strength": 3}},
+        {"id": "A2", "type": "lamp", "x": 9, "air": {"width": 1.6, "top": 7.6, "strength": 3}},
+        {"id": "A3", "type": "lamp", "x": 13.2, "air": {"width": 1.4, "top": 6.4, "strength": 3}},
+        {"id": "A4", "type": "table", "x": 6.5, "width": 2.2, "height": 1.8},
+        {"id": "A5", "type": "coatStand", "x": 11.2, "width": 0.6, "height": 3.5},
+        {"id": "A6", "type": "dew", "x": 4, "y": 7},
+        {"id": "A7", "type": "dew", "x": 6.6, "y": 5.6},
+        {"id": "A8", "type": "dew", "x": 9, "y": 7},
+        {"id": "A9", "type": "dew", "x": 14.6, "y": 5}
+      ],
+      "demoRoute": [{"x": 4, "minY": 7}, {"x": 9, "minY": 7}, {"x": 13.2, "minY": 5.8}]
+    },
+    {
+      "id": "gallery", "name": "Candle gallery",
+      "width": 16, "height": 9,
+      "start": {"x": 1, "y": 5.5},
+      "exit": {"bottom": 2.5, "top": 6.4, "opensWith": "nothing"},
+      "elements": [
+        {"id": "B1", "type": "vent", "x": 2.8, "air": {"width": 1.8, "top": 7.8, "strength": 3.4}},
+        {"id": "B2", "type": "vent", "x": 10.6, "air": {"width": 1.8, "top": 6.4, "strength": 3.4}},
+        {"id": "B3", "type": "shelf", "x": 5.2, "y": 4.45, "width": 1.8, "height": 0.3},
+        {"id": "B4", "type": "table", "x": 7.2, "width": 2.4, "height": 1.6},
+        {"id": "B5", "type": "candle", "x": 7.2, "y": 1.6, "height": 1.1, "air": {"width": 1.2, "top": 6.4, "strength": 2.4}},
+        {"id": "B6", "type": "shelf", "x": 12.3, "y": 7.55, "width": 1.6, "height": 0.3},
+        {"id": "B7", "type": "candle", "x": 13.8, "height": 1.4, "air": {"width": 1.2, "top": 5.6, "strength": 2.4}},
+        {"id": "B8", "type": "dew", "x": 2.8, "y": 7.2},
+        {"id": "B9", "type": "dew", "x": 5.2, "y": 6},
+        {"id": "B10", "type": "dew", "x": 7.2, "y": 5.4},
+        {"id": "B11", "type": "dew", "x": 10.6, "y": 5.8}
+      ],
+      "demoRoute": [{"x": 2.8, "minY": 7.2}, {"x": 10.6, "minY": 5.6}, {"x": 13.8, "minY": 3.8}]
+    },
+    {
+      "id": "conservatory", "name": "Conservatory",
+      "width": 16, "height": 9,
+      "start": {"x": 1, "y": 5.5},
+      "exit": {"bottom": 4.5, "top": 8, "opensWith": "instrument"},
+      "elements": [
+        {"id": "C1", "type": "lamp", "x": 3.4, "air": {"width": 1.6, "top": 6.6, "strength": 3}},
+        {"id": "C2", "type": "bellows", "x": 9.4, "air": {"width": 2, "top": 7.4, "strength": 4.4}, "pulse": {"every": 2.4, "on": 1.44}},
+        {"id": "C3", "type": "lamp", "x": 13, "air": {"width": 1.5, "top": 7.4, "strength": 3}},
+        {"id": "C4", "type": "planter", "x": 6.4, "width": 2.2, "height": 3.8},
+        {"id": "C5", "type": "basket", "x": 6.4, "y": 7, "width": 1.3, "height": 2},
+        {"id": "C6", "type": "planter", "x": 11.3, "width": 1, "height": 2.4},
+        {"id": "C7", "type": "dew", "x": 3.4, "y": 6},
+        {"id": "C8", "type": "dew", "x": 6.4, "y": 5.4},
+        {"id": "C9", "type": "dew", "x": 9.4, "y": 6.6},
+        {"id": "C10", "type": "spark", "x": 9.4, "y": 4.4},
+        {"id": "C11", "type": "instrument", "x": 13, "y": 6.9}
+      ],
+      "demoRoute": [{"x": 3.4, "minY": 6.1}, {"x": 9.4, "minY": 6.2}, {"x": 13, "minY": 6.9}]
+    },
+    {
+      "id": "clockroom", "name": "Clock room",
+      "width": 16, "height": 9,
+      "start": {"x": 1, "y": 6},
+      "exit": {"bottom": 2.5, "top": 6.5, "opensWith": "nothing"},
+      "elements": [
+        {"id": "D1", "type": "lamp", "x": 3, "air": {"width": 1.6, "top": 7.4, "strength": 3}},
+        {"id": "D2", "type": "lamp", "x": 8.4, "air": {"width": 1.6, "top": 7.6, "strength": 3}},
+        {"id": "D3", "type": "bellows", "x": 13.4, "air": {"width": 1.6, "top": 6.4, "strength": 4.2}, "pulse": {"every": 2, "on": 1.2}},
+        {"id": "D4", "type": "pendulum", "x": 5.7, "y": 3.15, "width": 0.9, "height": 0.9, "moves": {"x": 1.3, "y": 0, "every": 3.2}},
+        {"id": "D5", "type": "gear", "x": 11, "y": 2.65, "width": 1.5, "height": 1.5, "moves": {"x": 0, "y": 1.6, "every": 4.4}},
+        {"id": "D6", "type": "table", "x": 5.7, "width": 2.4, "height": 1.4},
+        {"id": "D7", "type": "dew", "x": 3, "y": 6.8},
+        {"id": "D8", "type": "dew", "x": 5.7, "y": 5.4},
+        {"id": "D9", "type": "dew", "x": 8.4, "y": 6.8},
+        {"id": "D10", "type": "dew", "x": 13.4, "y": 5.4}
+      ],
+      "demoRoute": [{"x": 3, "minY": 6.9}, {"x": 8.4, "minY": 7.1}, {"x": 13.4, "minY": 4.4}]
+    },
+    {
+      "id": "dynamo", "name": "Dynamo room",
+      "width": 16, "height": 9,
+      "start": {"x": 1, "y": 6},
+      "exit": {"bottom": 2.5, "top": 6.8, "opensWith": "nothing"},
+      "elements": [
+        {"id": "E1", "type": "lamp", "x": 3, "air": {"width": 1.6, "top": 7.4, "strength": 3}},
+        {"id": "E2", "type": "lamp", "x": 8.2, "air": {"width": 1.6, "top": 7.6, "strength": 3}},
+        {"id": "E3", "type": "lamp", "x": 13, "air": {"width": 1.6, "top": 6.6, "strength": 3}},
+        {"id": "E4", "type": "coil", "x": 5.6, "width": 0.8, "height": 2.6},
+        {"id": "E5", "type": "arc", "x": 5.6, "y": 2.6, "width": 0.4, "height": 2.2, "pulse": {"every": 2.6, "on": 1.3}},
+        {"id": "E6", "type": "moth", "x": 10.6, "y": 2.7, "width": 0.8, "height": 0.6, "moves": {"x": 0, "y": 1.2, "every": 3}},
+        {"id": "E7", "type": "dew", "x": 3, "y": 6.8},
+        {"id": "E8", "type": "dew", "x": 5.6, "y": 5.7},
+        {"id": "E9", "type": "dew", "x": 8.2, "y": 6.8},
+        {"id": "E10", "type": "dew", "x": 13, "y": 5.6}
+      ],
+      "demoRoute": [{"x": 3, "minY": 6.9}, {"x": 8.2, "minY": 7.1}, {"x": 13, "minY": 5.6}]
+    }
+  ]
+}

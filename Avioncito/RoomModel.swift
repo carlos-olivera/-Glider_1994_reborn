@@ -55,8 +55,8 @@ final class RoomModel {
         s.box(w, 1.6, 0.3, at: [w / 2, 0.8, back], Self.wall)
         s.box(w, 0.9, 0.3, at: [w / 2, h - 0.45, back], Self.wall)
         s.box(w, 0.16, 0.6, at: [w / 2, 1.66, back + 0.1], 0.8)
-        let bay = w / 4
-        for i in 0..<4 {
+        let bays = Int((w / 4).rounded()), bay = w / Float(bays)
+        for i in 0..<bays {
             let x = (Float(i) + 0.5) * bay
             for side in [-1, 1] as [Float] {
                 s.box(0.75, h, 0.36, at: [x + side * (bay / 2 - 0.375), h / 2, back], Self.wall)

@@ -2,7 +2,7 @@ import XCTest
 @testable import AvioncitoCore
 
 final class AvioncitoCoreTests: XCTestCase {
-    private func rooms() throws -> [Room] { try RoomLibrary.load() }
+    private func rooms() throws -> [Room] { try LevelFile.rooms(from: LevelFile.builtIn) }
 
     private func fly(_ room: Room, seconds: Double = 60, frame: Double = 1.0 / 60) -> (Flight, [Flight.Event]) {
         var flight = Flight(room: room), pilot = Pilot(), events: [Flight.Event] = []
@@ -123,5 +123,29 @@ final class AvioncitoCoreTests: XCTestCase {
         off.hit(1)
         let offset = off.advance(by: 0.05)
         XCTAssertEqual(abs(offset.x) + abs(offset.y) + abs(offset.roll), 0)
+    }
+
+    private func problems(_ change: (String) -> String) throws -> [String] {
+        let text = change(String(decoding: try LevelFile.builtIn, as: UTF8.self))
+        do { _ = try LevelFile.rooms(from: Data(text.utf8)) } catch let error as LevelFile.Invalid { return error.problems }
+        return []
+    }
+
+    func testMovingAnElementInTheFileMovesItInTheRoom() throws {
+        let text = String(decoding: try LevelFile.builtIn, as: UTF8.self)
+            .replacingOccurrences(of: #""id": "B5", "type": "candle", "x": 7.2"#, with: #""id": "B5", "type": "candle", "x": 6.9"#)
+        let room = try LevelFile.rooms(from: Data(text.utf8))[1]
+        XCTAssertTrue(room.obstacles.contains { $0.kind == .candle && $0.x == 6.9 })
+        XCTAssertTrue(room.lifts.contains { $0.kind == .candle && $0.x == 6.9 }, "The warm air moves with the candle")
+    }
+
+    func testMistakesSayWhereTheyAre() throws {
+        XCTAssertEqual(try problems { $0.replacingOccurrences(of: #""A1", "type": "lamp", "x": 4"#, with: #""A1", "type": "lamp", "x": 99"#) },
+                       ["Vestibule A1 (lamp): \"x\" is 99.0, but must be between 0.0 and 16.0"])
+        XCTAssertTrue(try problems { $0.replacingOccurrences(of: #""A1", "type": "lamp""#, with: #""A1", "type": "lmap""#) }[0].hasPrefix("Vestibule A1: \"type\" is \"lmap\""))
+        XCTAssertTrue(try problems { $0.replacingOccurrences(of: #""id": "A2""#, with: #""id": "A1""#) }.contains("File: two elements have the id \"A1\""))
+        XCTAssertTrue(try problems { $0.replacingOccurrences(of: #""strength": 3.4"#, with: #""strenght": 3.4"#) }.contains { $0.contains("needs \"strength\"") })
+        XCTAssertTrue(try problems { String($0.dropLast(4)) }[0].hasPrefix("This is not valid JSON"))
+        XCTAssertTrue(try problems { $0.replacingOccurrences(of: #""type": "spark""#, with: #""type": "dew""#) }.contains { $0.contains("needs a \"spark\"") })
     }
 }

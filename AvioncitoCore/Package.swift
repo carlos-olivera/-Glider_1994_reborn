@@ -7,6 +7,7 @@ let package = Package(
     products: [.library(name: "AvioncitoCore", targets: ["AvioncitoCore"])],
     targets: [
         .target(name: "AvioncitoCore", resources: [.process("Resources")]),
+        .executableTarget(name: "levels", dependencies: ["AvioncitoCore"]),
         .testTarget(name: "AvioncitoCoreTests", dependencies: ["AvioncitoCore"]),
     ]
 )

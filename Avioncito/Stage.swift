@@ -187,7 +187,8 @@ final class Stage {
         hero.propeller.orientation *= .x(dt * (12 + 9 * abs(vx)))
         hero.root.isEnabled = f.status != .crashed
 
-        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, 4), 5) + 0.2, 10.4 + hypot(vx, vy) * 0.2)
+        let middle = Float(f.room.height) / 2
+        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, middle - 0.5), middle + 0.5) + 0.2, 10.4 + hypot(vx, vy) * 0.2)
         // Keeps the ends of the row at the edges of a wide screen, not in the middle of it.
         let reach = want.z * Self.viewWidthPerMetre / 2, width = parts.reduce(0) { $0 + Float($1.room.width) }
         let inside = reach...max(width - reach, reach)
