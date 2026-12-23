@@ -17,5 +17,6 @@ Needs Xcode 26 or later and iOS 26 or later.
 - `AvioncitoCore`: the flight rules and rooms, with tests. Run them with `swift test --package-path AvioncitoCore`.
 - `Avioncito`: the app, in RealityKit with a Metal post effect.
 - `scripts/sounds`: generates every sound and tune.
+- `LEVELS.md`: how to change the rooms, which are in a JSON file that the app can also load from Files.
 
 The font is Pixelify Sans, under the SIL Open Font License.
