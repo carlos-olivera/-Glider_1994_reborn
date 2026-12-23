@@ -7,5 +7,5 @@ Package.resolved
 build/
 build.log
 shots/
-node_modules/
+node_modules
 *.pdf
