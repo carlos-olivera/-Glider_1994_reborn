@@ -122,12 +122,12 @@ function timing(e) {
 // MARK: Pages
 
 page(`<h1>Avioncito</h1><h2>Storyboard de niveles</h2>
-  <p style="margin-top:6mm">Cinco habitaciones de un observatorio abandonado, en un solo vuelo sin cortes. Todas las posiciones, medidas y tiempos salen del archivo de niveles que carga el juego. Los dibujos imitan el estilo de la app, pero no son capturas del iPhone.</p>
+  <p style="margin-top:6mm">${rooms.length} habitaciones de un observatorio abandonado, en un solo vuelo sin cortes. Todas las posiciones, medidas y tiempos salen del archivo de niveles que carga el juego. Los dibujos imitan el estilo de la app, pero no son capturas del iPhone.</p>
   <div class="row">${rooms.map((r, i) => `<div><img src="${still(i, flights[i].marks[1].at)}"><b>${'ABCDEFGHIJ'[i]}. ${r.name}</b>${notes[r.id]?.short ?? ''}</div>`).join('')}</div>
   <div class="two" style="margin-top:7mm"><div><h3>Cómo pedir cambios</h3>
   <p>Cada elemento tiene un código. Basta con decir, por ejemplo: “mueve B5 a x 9”, “quita D4”, “haz E5 más lento” o “agrega una vela entre A2 y A3”.</p>
-  <h3>Lo más importante para decidir</h3>
-  <p>Hoy el recorrido es corto: el piloto automático cruza las cinco habitaciones en ${Math.round(total)} segundos. Una persona tardará más, sobre todo si busca todo el rocío. Conviene decidir cuántas habitaciones quieres y si deben ser más largas; el archivo acepta hasta 40 m de ancho por habitación.</p></div>
+  <h3>Duración</h3>
+  <p>El piloto automático cruza todas las habitaciones en ${Math.round(total)} segundos. Una persona tardará más, sobre todo si busca todo el rocío.</p></div>
   <div><h3>Cómo leer los planos</h3>
   <ul style="list-style:none;padding:0"><li><span class="tag air">A1</span> Aire que levanta el avión. El recuadro azul es la zona donde empuja.</li>
   <li><span class="tag danger">A4</span> Peligro: tocar el recuadro rojo rompe el avión. El punteado rojo es todo lo que recorre al moverse.</li>
@@ -144,7 +144,7 @@ rooms.forEach((room, i) => {
     <tr><td><span class="tag good">Salida</span></td><td>Abertura</td><td>pared derecha</td><td>de ${n(room.exit.bottom)} a ${n(room.exit.top)}\u00a0m de altura</td><td>fijo</td><td>${room.exit.needsSpark ? 'Cerrada hasta encender el instrumento con la chispa.' : 'Siempre abierta.'}</td></tr></table>`);
   page(`<div class="head"><h2>${name}: secuencia</h2><p>El vuelo de referencia, momento a momento</p></div>
     <div class="frames">${flights[i].marks.map(m => `<div class="frame"><img src="${still(i, m.at)}"><p><b>${n(Math.round(m.at.t * 10) / 10)}\u00a0s</b> ${m.text}</p></div>`).join('')}
-    ${about.idea ? `<div><h3 style="margin-top:0">La idea</h3><p>${about.idea}</p><p><b>Para revisar:</b> ${about.review}</p></div>` : ''}</div>`);
+    ${about.idea ? `<div><h3 style="margin-top:0">La idea</h3><p>${about.idea}</p></div>` : ''}</div>`);
 });
 
 const names = Object.keys(kinds);

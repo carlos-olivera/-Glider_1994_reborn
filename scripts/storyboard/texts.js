@@ -22,34 +22,13 @@ export const kinds = {
 };
 
 export const notes = {
-  vestibule: {
-    short: 'Aprender a subir y planear.',
-    idea: 'La habitación para aprender. Las dos primeras corrientes son iguales y los peligros están quietos, así que solo hay que entender el ritmo: subir en el aire, planear y llegar a la siguiente antes de tocar el piso.',
-    review: 'si es demasiado fácil o corta para empezar, y si el perchero A5 debe quedarse aquí o pasar a otra habitación.',
-    roles: { A1: 'Primera subida: enseña a usar el aire.', A2: 'Segunda subida, después de la mesa.', A3: 'Última subida, más baja y angosta, antes de la salida.', A4: 'Castiga bajar demasiado en el primer planeo.', A5: 'Obliga a salir de A2 con altura.', A6: 'Enseña que arriba, en el aire, hay premio.', A7: 'Marca el planeo sobre la mesa.', A8: 'Premio por subir del todo en A2.', A9: 'Premio junto a la salida.' },
-  },
-  gallery: {
-    short: 'Rejillas fuertes y velas.',
-    idea: 'Presenta el fuego. La vela B5 está sobre una mesa, a mitad de un planeo largo: su calor ayuda, pero acercarse demasiado rompe el avión. Las repisas cierran el camino por arriba y por abajo.',
-    review: 'si las velas se entienden como peligro y ayuda, y si la distancia entre B1 y B2 es justa. Aún no has aprobado las rejillas ni las velas.',
-    roles: { B1: 'Subida fuerte para tomar altura antes del planeo largo.', B2: 'Segunda subida; se queda por debajo de la repisa B6.', B3: 'Impide salir bajo de B1.', B4: 'Sostiene la vela B5 y bloquea el paso bajo.', B5: 'Da un poco de altura a mitad del planeo.', B6: 'Castiga subir demasiado en B2.', B7: 'Última ayuda; hay que pasar por encima de la llama.', B8: 'Premio por subir casi hasta arriba.', B9: 'Marca el paso sobre la repisa.', B10: 'Tienta a bajar cerca de la llama.', B11: 'Premio dentro del aire de B2.' },
-  },
-  conservatory: {
-    short: 'Llave, fuelle y puerta cerrada.',
-    idea: 'La primera habitación con misión. La salida está cerrada: hay que recoger la chispa C10 y llevarla al instrumento C11. El paso entre la maceta C4 y la cesta C5 pide volar a la altura justa.',
-    review: 'si se entiende sin palabras que la chispa abre la puerta. Hoy la chispa queda en el camino natural; se puede esconder más para obligar a volver.',
-    roles: { C1: 'Prepara la altura para el paso estrecho.', C2: 'Subida fuerte con ritmo; la chispa está en su aire.', C3: 'Sube hasta el instrumento y la salida, que está alta.', C4: 'Parte baja del paso estrecho.', C5: 'Parte alta del paso estrecho.', C6: 'Castiga salir bajo del fuelle.', C7: 'Premio dentro del primer aire.', C8: 'Marca el centro del paso estrecho.', C9: 'Premio por subir del todo en el fuelle.' },
-  },
-  clockroom: {
-    short: 'Peligros que se mueven.',
-    idea: 'La habitación del ritmo. El péndulo y el engranaje se mueven sin parar, así que hay que mirar y elegir el momento.',
-    review: 'si el movimiento se lee bien y si conviene que el péndulo y el engranaje obliguen a esperar más. Hoy, con buena altura, se pasa por encima.',
-    roles: { D1: 'Altura antes del péndulo.', D2: 'Altura antes del engranaje.', D3: 'Último impulso, con ritmo.', D4: 'Barre el espacio sobre la mesa.', D5: 'Sube y baja en medio del segundo planeo.', D6: 'Cierra el paso por debajo del péndulo.', D7: 'Premio por subir en D1.', D8: 'Tienta a pasar cerca del péndulo.', D9: 'Premio por subir en D2.', D10: 'Premio dentro del aire del fuelle.' },
-  },
-  dynamo: {
-    short: 'Electricidad y polilla.',
-    idea: 'El final. Mezcla un rayo que aparece a ratos con el primer enemigo que vuela. Se pasa alto o en el momento justo.',
-    review: 'si como final es bastante difícil: el piloto automático pasa por encima de todo. Aún no has aprobado la electricidad ni la polilla.',
-    roles: { E1: 'Altura antes del rayo.', E2: 'Altura antes de la polilla.', E3: 'Última subida antes del final.', E4: 'Peligro fijo bajo el rayo.', E5: 'Bloquea el paso medio mientras está encendido.', E6: 'Sube y baja en medio del segundo planeo.', E7: 'Premio por subir en E1.', E8: 'Tienta a pasar cerca del rayo.', E9: 'Premio por subir en E2.', E10: 'Último premio, junto a la salida.' },
-  },
+  vestibule: { short: "Frenar sobre una lámpara y volver a avanzar.", idea: "El jugador controla el avance y el aire le da altura. No hay peligros ni rocío, y los reintentos son gratis." },
+  archive: { short: "Pasar sobre la mesa y por debajo de la cesta.", idea: "La mesa pide subir y la cesta da un motivo para dejar de subir. Tras dos choques se muestra el gesto de picar." },
+  gallery: { short: "Aprovechar el calor sin tocar la llama.", idea: "La llama rompe el avión, pero su calor da la altura que hace falta para pasar el perchero." },
+  greenhouse: { short: "Reconocer, recoger y entregar la chispa.", idea: "Hay que recoger la estrella y llevarla al planetario, que abre la puerta. Una flecha guía hacia el paso que falta." },
+  bellows: { short: "Esperar el soplo antes de cruzar.", idea: "El primer fuelle enseña a esperar y el segundo prueba si se reconoce el mismo ritmo." },
+  clockroom: { short: "Anticipar dónde estará la rueda.", idea: "El hueco entre la rueda y la cesta se abre y se cierra. Se observa desde la lámpara F4 antes de salir." },
+  moth: { short: "Elegir entre dos alturas en movimiento.", idea: "Se puede conservar la altura o picar por una gota bajo la segunda polilla." },
+  dynamo: { short: "Leer la pausa entre descargas.", idea: "Los rayos cubren toda la altura. Hay que cruzar cuando se apagan." },
+  dome: { short: "Recuperar el control entre dos peligros.", idea: "Un vuelo largo dividido en decisiones cortas: recoger la chispa, cruzar el rayo, pasar la rueda y entregar la chispa." },
 };

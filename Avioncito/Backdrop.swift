@@ -24,8 +24,8 @@ final class Backdrop {
 
     let root = Entity()
     /// Just in front of the back wall.
-    private static let wall: Float = -2.75
-    private var update: (Moment) -> Void = { _ in }
+    nonisolated private static let wall: Float = -2.75
+    private var animate: (Moment) -> Void = { _ in }
 
     init?(_ room: Room) {
         guard let background = room.background else { return nil }
@@ -43,7 +43,7 @@ final class Backdrop {
         }
     }
 
-    func update(_ moment: Moment) { update(moment) }
+    func update(_ moment: Moment) { animate(moment) }
 
     private func add(_ e: Entity, _ x: Float, _ y: Float, _ z: Float = wall) -> Entity {
         e.position = [x, y, z]
@@ -66,7 +66,7 @@ final class Backdrop {
         let others = (0..<9).map { i in add(model.clone(recursive: true), w * (Float(i) + 0.5) / 9, 2 + Float(i * 5 % 9) * 0.45, -2.4) }
         let homes = others.map(\.position)
         var loose: Float = 0, clock: Float = 0
-        update = { now in
+        animate = { now in
             if !now.calm { clock += now.dt }
             let t = clock, column = Float(lift?.x ?? 6), top = Float(lift?.top ?? 7)
             // Drifts to the column in five seconds, then rises in it.
@@ -101,7 +101,7 @@ final class Backdrop {
         let from = Float(table?.x ?? room.width * 0.35), stop = Float(basket?.x ?? room.width * 0.6) - 1.8, foot = Float(table.map { $0.y + $0.height / 2 } ?? 2)
         let pages = (0..<8).map { i in add(Props.box(0.5, 0.04, 0.36, 0.7), from + Float(i - 4) * 0.35, foot, -1.9) }
         var up: Float = 0, clock: Float = 0
-        update = { now in
+        animate = { now in
             clock += now.dt
             let x = now.plane?.x ?? -1
             up = Self.approach(up, !now.calm && x > from - 2.5 && x < stop ? 1 : 0, now.dt, 0.8)
@@ -122,7 +122,7 @@ final class Backdrop {
             return add(Props.box(0.3, 1, 0.02, at: [0, 0.5, 0], 0.03), x + 0.3, 1.75, -3.02)
         }
         var long: Float = 0
-        update = { now in
+        animate = { now in
             long = Self.approach(long, now.passed || (now.plane?.x ?? 0) > first + 1 ? 1 : 0, now.dt, 0.8)
             for (i, e) in shadows.enumerated() { e.scale = [1 + long, 1.2 + ease(long) * (4 + Float(i % 2)), 1] }
         }
@@ -145,7 +145,7 @@ final class Backdrop {
             return add(Props.box(0.16, 0.16, 0.16, 1, glow: 4), p.x, p.y, -1.4)
         }
         var turned: Float = 0, run: Float = 0
-        update = { now in
+        animate = { now in
             turned = now.hasSpark || now.isLit ? turned + now.dt : 0
             run = now.isLit ? run + now.dt : 0
             for (i, e) in heads.enumerated() {
@@ -165,7 +165,7 @@ final class Backdrop {
             _ = add(Props.group([Props.rod(2.4, 0.62, at: [0, 1.2, 0], 0.22), Props.rod(0.2, 0.7, at: [0, 2.4, 0], 0.4)]), x, 0, -2.4)
             return add(Props.group([Props.rod(2.2, 0.14, at: [0, -1.1, 0], 0.4), Props.rod(0.35, 0.5, at: .zero, 0.35)]), x, 4.6, -2.4)
         }
-        update = { now in
+        animate = { now in
             let full = now.calm ? 0.5 : Float(bellows?.fill(at: now.time) ?? 0.5)
             for e in heads { e.position.y = 3.5 + ease(full) * 1.2 }
         }
@@ -187,7 +187,7 @@ final class Backdrop {
             let wheel = add(Props.gear(1.5, teeth: 12), w * Float(at), i == 0 ? 6.4 : 2.4)
             wheel.scale.z = 0.4
         }
-        update = { now in
+        animate = { now in
             // One turn for every trip of the gear, so that the hand points up when the gear is highest.
             let turn = now.calm ? 0 : Float(now.time / period - 0.25)
             hand.orientation = .z(-turn * 2 * .pi)
@@ -214,7 +214,7 @@ final class Backdrop {
             return Figure(body: body, wings: wings)
         }
         var since: Float = 0
-        update = { now in
+        animate = { now in
             since = now.plane == nil ? 0 : since + now.dt
             for (i, f) in figures.enumerated() {
                 let k = now.calm ? 1 : ease((since - Float(i) * 0.08) / 1.1)
@@ -236,7 +236,7 @@ final class Backdrop {
             return add(wheel.entity(), w * (Float(i) + 0.5) / Float(count), i.isMultiple(of: 2) ? 2.6 : 5.6)
         }
         var turn: Float = 0
-        update = { now in
+        animate = { now in
             if !now.calm { turn += now.dt * 0.7 }
             for (i, e) in wheels.enumerated() { e.orientation = .z(i.isMultiple(of: 2) ? turn : -turn) }
         }
@@ -257,7 +257,7 @@ final class Backdrop {
         let seed = add(IntroModel.seed(), middle.x - 2, 3, -1.5)
         seed.scale = .init(repeating: 1.5)
         var lit: Float = 0
-        update = { now in
+        animate = { now in
             lit = now.isLit || now.passed ? lit + now.dt : 0
             for (i, e) in lines.enumerated() { e.isEnabled = lit > Float(i) * 0.09 }
             for (i, e) in stars.enumerated() { e.scale = .init(repeating: lit > Float(i) * 0.09 ? 1.5 : 1) }

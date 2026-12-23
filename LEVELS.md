@@ -20,6 +20,9 @@ On a computer, this checks a file and flies `demoRoute` through each room:
 | --- | --- |
 | `id`, `name` | A unique name, and the one the player sees |
 | `width`, `height` | Metres. Width 8 to 40, height 7 to 10 |
+| `background` | Optional scenery: `seeds`, `atlas`, `candles`, `flowers`, `pistons`, `clock`, `automata`, `flywheels` or `constellation`. It adapts to the elements of the room and never changes the rules |
+| `guide` | Optional hints on the screen: `steer` teaches tilting and braking, `dive` shows how to drop after two crashes |
+| `freeRetries` | Optional. `true` if a crash here costs no plane |
 | `start` | Where the plane starts again after a crash. In the first room, also where the run starts |
 | `exit` | Opening in the right wall, from `bottom` to `top`. `opensWith` is `"nothing"` or `"instrument"` |
 | `elements` | Everything in the room |

@@ -33,7 +33,7 @@ final class Stage {
     /// How much of the flight plane an iPhone's wide screen shows per metre of distance.
     private static let viewWidthPerMetre: Float = 1.8
     /// Far enough to see a room from its floor to its ceiling.
-    private static let distance: Float = 11.3
+    private static let eyeDistance: Float = 11.3
 
     init() {
         camera.camera.fieldOfViewInDegrees = 45
@@ -127,7 +127,7 @@ final class Stage {
         outside.position.x = x
         index = session.roomIndex
         showNeighbours()
-        eye = [left + 9.4, 4.5, Self.distance]
+        eye = [left + 9.4, 4.5, Self.eyeDistance]
         heading = 0
         wind = 1
         lastCamera = nil
@@ -190,7 +190,7 @@ final class Stage {
         hero.root.isEnabled = f.status != .crashed
 
         let middle = Float(f.room.height) / 2
-        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, middle + min(max((y - middle) * 0.1, -0.15), 0.15), Self.distance + hypot(vx, vy) * 0.1)
+        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, middle + min(max((y - middle) * 0.1, -0.15), 0.15), Self.eyeDistance + hypot(vx, vy) * 0.1)
         // Keeps the ends of the row at the edges of a wide screen, not in the middle of it.
         let reach = want.z * Self.viewWidthPerMetre / 2, width = parts.reduce(0) { $0 + Float($1.room.width) }
         let inside = reach...max(width - reach, reach)
