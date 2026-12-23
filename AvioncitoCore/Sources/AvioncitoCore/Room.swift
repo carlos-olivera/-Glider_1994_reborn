@@ -37,6 +37,19 @@ public struct Room: Equatable, Sendable {
             return phase < (duty ?? 0.5)
         }
 
+        /// How full a pulsed lift is: it empties while it blows and fills while it rests.
+        public func fill(at time: Double) -> Double {
+            guard let period, period > 0 else { return 0 }
+            let phase = (time / period).truncatingRemainder(dividingBy: 1), duty = duty ?? 0.5
+            return phase < duty ? 1 - phase / duty : (phase - duty) / (1 - duty)
+        }
+
+        /// Seconds until a resting lift blows again, or 0 while it blows.
+        public func wait(at time: Double) -> Double {
+            guard let period, !isBlowing(at: time) else { return 0 }
+            return period - time.truncatingRemainder(dividingBy: period)
+        }
+
         public func contains(_ p: Vec2) -> Bool {
             abs(p.x - x) <= width / 2 && p.y >= bottom && p.y <= top
         }
@@ -65,6 +78,21 @@ public struct Room: Equatable, Sendable {
         public var sway: Sway?
         public var pulse: Pulse?
 
+        /// How long before a change the arc shows and sounds that it is coming.
+        public static let warning = 0.5
+
+        public enum Cue: Equatable, Sendable {
+            /// Harmless. `charging` runs from 0 to 1 just before it strikes, and `ending` just before it stops.
+            case quiet, charging(Double), live, ending(Double)
+        }
+
+        public func cue(at time: Double) -> Cue {
+            guard let pulse else { return .live }
+            let now = time.truncatingRemainder(dividingBy: pulse.period), stop = pulse.period * pulse.duty
+            if now < stop { return now > stop - Self.warning ? .ending((now - stop + Self.warning) / Self.warning) : .live }
+            return now > pulse.period - Self.warning ? .charging((now - pulse.period + Self.warning) / Self.warning) : .quiet
+        }
+
         public func isLive(at time: Double) -> Bool {
             guard let pulse else { return true }
             return (time / pulse.period).truncatingRemainder(dividingBy: 1) < pulse.duty
@@ -91,8 +119,20 @@ public struct Room: Equatable, Sendable {
         public var minY: Double
     }
 
+    /// What moves behind the flight. It never changes the rules.
+    public enum Background: String, CaseIterable, Sendable {
+        case seeds, atlas, candles, flowers, pistons, clock, automata, flywheels, constellation
+    }
+
+    /// What the room teaches with hints on the screen.
+    public enum Lesson: String, CaseIterable, Sendable { case steer, dive }
+
     public var id: String
     public var name: String
+    public var background: Background?
+    public var lesson: Lesson?
+    /// A crash here costs no plane.
+    public var freeRetries = false
     public var width: Double
     public var height: Double
     public var start: Vec2

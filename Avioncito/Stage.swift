@@ -32,6 +32,8 @@ final class Stage {
 
     /// How much of the flight plane an iPhone's wide screen shows per metre of distance.
     private static let viewWidthPerMetre: Float = 1.8
+    /// Far enough to see a room from its floor to its ceiling.
+    private static let distance: Float = 11.3
 
     init() {
         camera.camera.fieldOfViewInDegrees = 45
@@ -76,7 +78,7 @@ final class Stage {
                 start(game.session)
             }
             react(events, game.session)
-            fly(game.session.flight, dt: game.phase == .paused ? 0 : dt, look: &look)
+            fly(game.session.flight, dt: game.phase == .paused ? 0 : dt, calm: calm || game.settings.calmBackground, look: &look)
         }
         applyShake(dt)
         look.camera = camera.transformMatrix(relativeTo: nil)
@@ -125,7 +127,7 @@ final class Stage {
         outside.position.x = x
         index = session.roomIndex
         showNeighbours()
-        eye = [left + 9.4, 5, 10.4]
+        eye = [left + 9.4, 4.5, Self.distance]
         heading = 0
         wind = 1
         lastCamera = nil
@@ -165,11 +167,11 @@ final class Stage {
         lamps[i].light.intensity = power * 6_000
     }
 
-    private func fly(_ f: Flight, dt: Float, look: inout DotEffect.Look) {
+    private func fly(_ f: Flight, dt: Float, calm: Bool, look: inout DotEffect.Look) {
         let x = left + Float(f.position.x), y = Float(f.position.y), vx = Float(f.velocity.x), vy = Float(f.velocity.y)
         for i in max(index - 1, 0)...min(index + 1, parts.count - 1) {
             let current = i == index
-            parts[i].update(current ? f : nil, time: current ? f.time : Double(clock), clock: clock, dt: dt)
+            parts[i].update(current ? f : nil, time: current ? f.time : Double(clock), clock: clock, dt: dt, calm: calm)
         }
         lightRoom(f, x: x, dt: dt)
         sun.look(at: [x + 2, 1, -2], from: [x - 5, 11, 9], relativeTo: nil)
@@ -188,14 +190,14 @@ final class Stage {
         hero.root.isEnabled = f.status != .crashed
 
         let middle = Float(f.room.height) / 2
-        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, middle - 0.5), middle + 0.5) + 0.2, 10.4 + hypot(vx, vy) * 0.2)
+        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, middle + min(max((y - middle) * 0.1, -0.15), 0.15), Self.distance + hypot(vx, vy) * 0.1)
         // Keeps the ends of the row at the edges of a wide screen, not in the middle of it.
         let reach = want.z * Self.viewWidthPerMetre / 2, width = parts.reduce(0) { $0 + Float($1.room.width) }
         let inside = reach...max(width - reach, reach)
         want.x = min(max(want.x, inside.lowerBound), inside.upperBound)
         eye += (want - eye) * min(dt * 2.6, 1)
         let aim = min(max(eye.x * 0.75 + x * 0.25, inside.lowerBound), inside.upperBound)
-        camera.look(at: [aim, eye.y - 0.25, 0], from: eye, relativeTo: nil)
+        camera.look(at: [aim, eye.y - 0.1, 0], from: eye, relativeTo: nil)
         look.focusDistance = distance(eye, hero.root.position)
         look.focusStrength = 0.7
         if let l = f.room.lifts.first(where: { abs(f.position.x - $0.x) < $0.width * 1.5 && $0.isBlowing(at: f.time) }) {

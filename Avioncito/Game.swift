@@ -27,7 +27,13 @@ final class Game {
     @ObservationIgnored private var pilot: Pilot?
     @ObservationIgnored private var restTime = 0.0
     @ObservationIgnored private var levelTime = 0.0
-    @ObservationIgnored private var arcWasLive = false
+    /// The hint on the screen, how often to show it again, and how far the phone leans for it.
+    private(set) var hint: Guide.Hint?
+    private(set) var hintReplays = 0
+    private(set) var lean = 0.0
+    @ObservationIgnored private var guide: Guide
+    @ObservationIgnored private var cues: [Room.Obstacle.Cue] = []
+    @ObservationIgnored private var bellowsWereBlowing = false
 
     init() {
         let rooms = Levels.builtIn()
@@ -35,6 +41,7 @@ final class Game {
         self.rooms = rooms
         let settings = Settings()
         self.settings = settings
+        guide = Guide(teachSteering: !settings.knowsSteering)
         tilt = Tilt(settings: settings)
         sound = Sound(settings: settings)
         let demo = UserDefaults.standard.string(forKey: "demo").flatMap(Int.init)
@@ -97,21 +104,55 @@ final class Game {
         let controls = pilot?.controls(for: session.flight) ?? tilt.controls
         let events = session.advance(by: dt, controls: controls)
         events.forEach(sound.react)
-        soundTheArc()
+        soundTheHazards()
+        if guide.advance(by: dt, controls: controls, session: session) { sound.confirm() }
+        if guide.hasLearned, !settings.knowsSteering, pilot == nil { settings.knowsSteering = true }
+        show(guide, controls)
         if session.flight.status == .escaped {
             // The next room starts in the same frame: no cut and no pause.
             session.proceed()
             if pilot != nil { pilot = Pilot() }
         }
         if session.isWon { phase = .won } else if session.lives == 0 { phase = .lost }
+        if phase != .playing { hushHazards() }
         return events
     }
 
-    private func soundTheArc() {
-        let flight = session.flight
-        let live = flight.room.obstacles.contains { $0.kind == .arc && $0.isLive(at: flight.time) }
-        if live, !arcWasLive { sound.play("zap", volume: 0.3) }
-        arcWasLive = live
+    /// Changes only what is different, so that the overlay is not drawn again for nothing.
+    private func show(_ guide: Guide, _ controls: Controls) {
+        if hint != guide.hint { hint = guide.hint }
+        if hintReplays != guide.replays { hintReplays = guide.replays }
+        let rounded = (controls.lean * 20).rounded() / 20
+        if hint != nil, lean != rounded { lean = rounded }
+    }
+
+    /// Every coil hums while it hurts, and each of the first two in a room has its own pitch.
+    private func soundTheHazards() {
+        let flight = session.flight, arcs = flight.room.obstacles.filter { $0.kind == .arc }
+        let now = arcs.map { $0.cue(at: flight.time) }
+        if cues.count != now.count { cues = Array(repeating: .quiet, count: now.count) }
+        for voice in 1...2 {
+            let i = voice - 1
+            guard flight.status == .flying, arcs.indices.contains(i) else { sound.loop("hum-\(voice)", volume: 0); continue }
+            let near = Float(max(0, 1 - abs(arcs[i].x - flight.position.x) / 10))
+            sound.loop("hum-\(voice)", volume: now[i] == .live ? near * 0.22 : 0)
+            guard near > 0 else { continue }
+            switch (cues[i], now[i]) {
+            case (.live, .ending): sound.play("fade-\(voice)", volume: near * 0.4)
+            case (.quiet, .charging): sound.play("charge-\(voice)", volume: near * 0.35)
+            case (.charging, .live): sound.play("zap", volume: near * 0.35)
+            default: break
+            }
+        }
+        cues = now
+        let blowing = flight.room.lifts.contains { $0.kind == .bellows && abs($0.x - flight.position.x) < 7 && $0.isBlowing(at: flight.time) }
+        if blowing, !bellowsWereBlowing { sound.play("bellows", volume: 0.35) }
+        bellowsWereBlowing = blowing
+    }
+
+    private func hushHazards() {
+        sound.loop("hum-1", volume: 0)
+        sound.loop("hum-2", volume: 0)
     }
 
     private func takeOff() {
@@ -134,9 +175,12 @@ final class Game {
         if !rooms.indices.contains(firstRoom) { firstRoom = 0 }
     }
 
-    private func fly() {
+    private func fly(practice room: Int? = nil) {
         titleMenuIsOpen = false
-        session = Session(rooms: rooms, startAt: firstRoom)
+        session = Session(rooms: rooms, startAt: room ?? firstRoom, practice: room != nil)
+        guide = Guide(teachSteering: !settings.knowsSteering)
+        hint = nil
+        cues = []
         runNumber += 1
         restTime = 0
         tilt.calibrate()
@@ -156,6 +200,7 @@ final class Game {
         switch phase {
         case .playing:
             phase = .paused
+            hushHazards()
             sound.music(nil)
         case .title: titleMenuIsOpen = true
         case .intro, .paused, .lost, .won: break
@@ -176,6 +221,16 @@ final class Game {
     func restart() { takeOff() }
 
     func quitToTitle() { showTitle() }
+
+    /// One room again, with no planes to lose and no points.
+    func practice(_ room: Int) { fly(practice: room) }
+
+    /// Shows the steering lesson again, from the first room.
+    func repeatGuide() {
+        settings.knowsSteering = false
+        firstRoom = 0
+        restart()
+    }
 
     var firstRoomName: String { rooms[firstRoom].name }
 

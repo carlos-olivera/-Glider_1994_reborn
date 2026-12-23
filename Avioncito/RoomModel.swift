@@ -11,11 +11,17 @@ final class RoomModel {
     var passed = false
     private var obstacles: [ObstacleModel] = []
     private var lifts: [Entity] = [], drops: [Entity] = [], arms: [Entity] = []
-    private var spark: Entity?, door: Entity?
+    private var spark: Entity?, door: Entity?, star: Entity?
+    private let backdrop: Backdrop?
+    /// Two halves of a roof that opens once the instrument is lit.
+    private var roof: [Entity] = []
+    private var roofOpening: Float = 0
 
     init(_ room: Room) {
         self.room = room
+        backdrop = Backdrop(room)
         buildShell()
+        if let backdrop { root.addChild(backdrop.root) }
         let ceiling = Float(room.height)
         obstacles = room.obstacles.map { ObstacleModel($0, ceiling: ceiling) }
         obstacles.forEach { root.addChild($0.root) }
@@ -39,6 +45,7 @@ final class RoomModel {
             let o = Props.orrery()
             o.root.position = [Float(at.x), Float(at.y), -0.9]
             arms = o.arms
+            star = o.star
             root.addChild(o.root)
         }
     }
@@ -50,7 +57,12 @@ final class RoomModel {
         let w = Float(room.width), h = Float(room.height), back: Float = -3.2
         var s = Blocks()
         s.box(w, 0.4, 9, at: [w / 2, -0.2, 0.5], 0.4)
-        s.box(w, 0.4, 5, at: [w / 2, h + 0.2, -1], 0.2)
+        if room.background == .constellation {
+            roof = [Props.box(w / 2, 0.4, 5, at: [w / 4, h + 0.2, -1], 0.2), Props.box(w / 2, 0.4, 5, at: [w * 3 / 4, h + 0.2, -1], 0.2)]
+            roof.forEach { root.addChild($0) }
+        } else {
+            s.box(w, 0.4, 5, at: [w / 2, h + 0.2, -1], 0.2)
+        }
         for i in 0..<Int(w / 2) { s.box(0.05, 0.02, 9, at: [Float(i) * 2 + 1, 0.005, 0.5], 0.08) }
         s.box(w, 1.6, 0.3, at: [w / 2, 0.8, back], Self.wall)
         s.box(w, 0.9, 0.3, at: [w / 2, h - 0.45, back], Self.wall)
@@ -85,14 +97,26 @@ final class RoomModel {
     }
 
     /// `flight` is nil for a neighbour of the room being played.
-    func update(_ flight: Flight?, time: Double, clock: Float, dt: Float) {
+    func update(_ flight: Flight?, time: Double, clock: Float, dt: Float, calm: Bool) {
         obstacles.forEach { $0.update(at: time) }
-        for (e, l) in zip(lifts, room.lifts) where l.kind == .bellows { e.scale.y = l.isBlowing(at: time) ? 0.72 : 1 }
+        for (e, l) in zip(lifts, room.lifts) where l.kind == .bellows {
+            // Swells while it fills, and its mouth lights up just before it blows.
+            e.scale.y = 0.6 + 0.75 * Float(l.fill(at: time))
+            e.findEntity(named: "nozzle")?.isEnabled = l.wait(at: time) < 0.4
+        }
         for (i, e) in drops.enumerated() {
             e.isEnabled = !(flight?.collectedDew.contains(i) ?? false)
             e.position = [Float(room.dew[i].x), Float(room.dew[i].y) + sin(clock * 2 + Float(i)) * 0.06, 0]
         }
         let lit = flight?.instrumentLit ?? false
+        star?.isEnabled = lit
+        backdrop?.update(.init(plane: flight.map { [Float($0.position.x), Float($0.position.y)] }, hasSpark: flight?.hasSpark ?? false,
+                               isLit: lit, passed: passed, time: time, dt: dt, calm: calm))
+        if !roof.isEmpty {
+            roofOpening += ((lit || passed ? 1 : 0) - roofOpening) * min(dt * 2, 1)
+            let w = Float(room.width)
+            for (i, half) in roof.enumerated() { half.position.x = w / 4 + Float(i) * w / 2 + (i == 0 ? -1 : 1) * roofOpening * w * 0.35 }
+        }
         if let spark, let home = room.spark {
             spark.isEnabled = !lit
             if let flight, flight.hasSpark {

@@ -25,6 +25,12 @@ function wind(out, shape, cut) {
   }
 }
 
+const buzz = p => square(p, 0.35) * 0.7 + square(p * 3.01, 0.5) * 0.3;
+// A whole number of waves, so that it loops without a click.
+function hum(f) { const o = buffer(1); for (let i = 0; i < o.length; i++) { const t = i / RATE; o[i] = (square(f * t, 0.35) * 0.7 + square(f * 3 * t) * 0.3) * 0.3 * (square(14 * t) > 0 ? 1 : 0.6); } return crush(o); }
+function fade(f) { const o = buffer(0.6); tone(o, 0, 0.5, t => f * (1 - t * 0.5), 0.35, buzz, 1.5); tone(o, 0.5, 0.05, 1900, 0.5, square, 50); return crush(o); }
+function charge(f) { const o = buffer(0.5); tone(o, 0, 0.5, t => f * (1.5 + t * 1.5), 0.3, p => square(p, 0.2), 0.2); return crush(o); }
+
 export const effects = {
   gust() { const o = buffer(1.1); wind(o, t => 2.6 * Math.sin(Math.min(t / 1.1, 1) * Math.PI) ** 1.5, t => 0.06 + 0.22 * Math.sin(t / 1.1 * Math.PI)); return crush(o); },
   bellows() { const o = buffer(0.9); wind(o, t => (t < 0.12 ? t / 0.12 : Math.exp(-(t - 0.12) * 4)) * 2.4, t => 0.3 - 0.2 * t); tone(o, 0, 0.12, 70, 0.5, triangle, 10); return crush(o); },
@@ -34,6 +40,11 @@ export const effects = {
   crash() { const o = buffer(0.8); wind(o, t => 3 * Math.exp(-t * 7), t => 0.5 * Math.exp(-t * 4) + 0.03); tone(o, 0, 0.7, t => 330 * Math.exp(-t * 2.4), 0.35, square, 5); return crush(o); },
   exit() { const o = buffer(0.9); [587.3, 698.5, 880, 1174.7].forEach((f, i) => tone(o, i * 0.1, 0.5, f, 0.22, square, 5)); return crush(o); },
   zap() { const o = buffer(0.7), r = noise(); let v = 0; for (let i = 0; i < o.length; i++) { const t = i / RATE; if (i % 9 === 0) v = r(); o[i] = (v * 0.35 + square(118 * t) * 0.22) * (square(31 * t) > 0 ? 1 : 0.35) * Math.exp(-t * 3); } return crush(o); },
+  // Two coils sound apart, so that each rhythm can be learned: hum while live, fall and click as it stops, rise before it strikes.
+  'hum-1': () => hum(98), 'hum-2': () => hum(147),
+  'fade-1': () => fade(98), 'fade-2': () => fade(147),
+  'charge-1': () => charge(98), 'charge-2': () => charge(147),
+  brake() { const o = buffer(0.3); tone(o, 0, 0.25, 659.3, 0.2, triangle, 8); tone(o, 0.06, 0.22, 987.8, 0.2, triangle, 8); return crush(o); },
   moth() { const o = buffer(0.9); for (let i = 0; i < 9; i++) { tone(o, i * 0.095, 0.05, t => 210 - 900 * t, 0.3, triangle, 20); tone(o, i * 0.095, 0.012, 1900, 0.16, square, 80); } return crush(o); },
   propeller() { const o = buffer(1.1); tone(o, 0, 1.1, t => 62 + 26 * Math.sin(t * 2.8), 0.4, p => square(p, 0.2), 1); return crush(o); },
   clock() { const o = buffer(2); for (let i = 0; i < 4; i++) { tone(o, i * 0.5, 0.03, i % 2 ? 900 : 1300, 0.4, square, 60); tone(o, i * 0.5, 0.05, 160, 0.4, triangle, 40); } return crush(o); },

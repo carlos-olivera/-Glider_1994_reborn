@@ -55,7 +55,7 @@ struct GameView: View {
         case .playing: hud
         case .paused: OptionsMenu(game: game)
         case .lost: result("The wind won")
-        case .won: result("You crossed the observatory")
+        case .won: result(game.session.isPractice ? "Room cleared" : "You crossed the observatory")
         }
     }
 
@@ -83,31 +83,66 @@ struct GameView: View {
     }
 
     private var hud: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Plate { Text(game.session.flight.room.name) }.allowsHitTesting(false)
-            Plate {
-                Text(String(repeating: "●", count: game.session.lives) + String(repeating: "○", count: Session.livesPerRun - game.session.lives))
-                    .accessibilityLabel("\(game.session.lives) planes left")
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 0) {
+                Plate { Text(game.session.flight.room.name) }.allowsHitTesting(false)
+                Plate { planes }.allowsHitTesting(false)
+                Spacer()
+                score.allowsHitTesting(false)
+                menuButton
             }
-            .allowsHitTesting(false)
             Spacer()
-            Plate { Text("\(game.session.score)") }.allowsHitTesting(false)
-            menuButton
+            if let hint = game.hint { HintPlate(hint: hint, lean: game.lean, replays: game.hintReplays).allowsHitTesting(false) }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    @ViewBuilder private var planes: some View {
+        let session = game.session
+        if session.isPractice {
+            Text("Practice")
+        } else if session.flight.room.freeRetries {
+            Text("Free tries")
+        } else {
+            Text(String(repeating: "●", count: session.lives) + String(repeating: "○", count: Session.livesPerRun - session.lives))
+                .accessibilityLabel("\(session.lives) planes left")
+        }
+    }
+
+    /// The score, and below it one mark for each drop that weighs the plane down.
+    private var score: some View {
+        let drops = game.session.flight.collectedDew.count
+        return VStack(alignment: .trailing, spacing: 0) {
+            Plate { Text("\(game.session.score)") }
+            if drops > 0 {
+                Plate(size: 13) { Text("Weight " + String(repeating: "●", count: drops)) }
+                    .accessibilityLabel("\(drops) drops make the plane heavier")
+            }
+        }
     }
 
     private func result(_ title: String) -> some View {
-        Plate {
-            VStack(spacing: 10) {
-                Text(title).font(.pixel(28))
-                Text("Score \(game.session.score)")
-                HStack(spacing: 10) {
+        let session = game.session, room = session.roomIndex, left = session.dewLeftBehind
+        return Plate {
+            VStack(spacing: 7) {
+                Text(title).font(.pixel(26))
+                if !session.isPractice { Text("Score \(session.score)") }
+                if game.phase == .won, !session.isPractice, !left.isEmpty {
+                    Text("Dew left behind. Practice a room:").font(.pixel(15))
+                    LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
+                        ForEach(left, id: \.room) { spot in
+                            MenuItem("\(session.rooms[spot.room].name) \(spot.count)", size: 14) { game.practice(spot.room) }
+                        }
+                    }
+                }
+                if game.phase == .lost || session.isPractice {
+                    MenuItem("Practice \(session.rooms[room].name)") { game.practice(room) }
+                }
+                HStack(spacing: 6) {
                     MenuItem("Fly again") { game.restart() }
                     MenuItem("Quit to title") { game.quitToTitle() }
                 }
             }
-            .frame(width: 400)
+            .frame(width: 520)
         }
     }
 }
@@ -135,6 +170,81 @@ private struct LevelProblems: View {
     }
 }
 
+/// What to do with the phone, shown while the plane flies. The little phone leans as the real one does.
+private struct HintPlate: View {
+    let hint: Guide.Hint
+    let lean: Double
+    let replays: Int
+    @State private var shown = 0.0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 14) {
+            if arrow < 0 { Text("<") }
+            if showsPhone { phone }
+            Text(words)
+            if arrow > 0 { Text(">") }
+        }
+        .font(.pixel(18))
+        .foregroundStyle(.white)
+        .padding(.horizontal, 16)
+        .frame(height: 46)
+        .background(.black)
+        .border(.white, width: 2)
+        .padding(3)
+        .background(.black)
+        .padding(.bottom, 8)
+        .task(id: Demo(hint: hint, replays: replays)) { await demonstrate() }
+    }
+
+    private struct Demo: Equatable { var hint: Guide.Hint, replays: Int }
+
+    /// Plays the gesture once on the little phone.
+    private func demonstrate() async {
+        guard hint == .right, !reduceMotion else { return }
+        for angle in [1.0, 0] {
+            withAnimation(.linear(duration: 0.45)) { shown = angle }
+            try? await Task.sleep(for: .seconds(0.7))
+        }
+    }
+
+    private var phone: some View {
+        ZStack {
+            Rectangle().stroke(.white, lineWidth: 2).frame(width: 40, height: 20)
+            Rectangle().fill(.white).frame(width: 1, height: 12)
+            Rectangle().fill(.white).frame(width: 7, height: 7).offset(x: max(-14, min(14, (lean + shown) * 14)))
+        }
+        .rotationEffect(.degrees(max(-1, min(1, lean + shown)) * 20))
+        .frame(width: 48, height: 40)
+    }
+
+    private var showsPhone: Bool {
+        switch hint {
+        case .center, .right, .level: true
+        case .dive, .findSpark, .carrySpark: false
+        }
+    }
+
+    private var arrow: Int {
+        switch hint {
+        case .right: 1
+        case .findSpark(let way), .carrySpark(let way): way
+        case .center, .level, .dive: 0
+        }
+    }
+
+    private var words: String {
+        switch hint {
+        case .center: "Hold it level"
+        case .right: "Tilt right"
+        case .level: "Level off over the light"
+        case .dive: "Too high? Tip the top edge away to dive"
+        case .findSpark: "Get the star"
+        case .carrySpark: "Take the star to the planets"
+        }
+    }
+}
+
 /// Options, and the way out of a flight.
 private struct OptionsMenu: View {
     let game: Game
@@ -145,35 +255,36 @@ private struct OptionsMenu: View {
         Plate {
             VStack(spacing: 5) {
                 Text(inFlight ? "Paused" : "Options").font(.pixel(22))
-                Grid(horizontalSpacing: 6, verticalSpacing: 5) {
+                Grid(horizontalSpacing: 6, verticalSpacing: 6) {
                     GridRow {
                         MenuItem("Music: \(word(settings.music))") { settings.music.toggle() }
                         MenuItem("Sound: \(word(settings.effects))") { settings.effects.toggle() }
-                    }
-                    GridRow {
                         MenuItem("Vibration: \(word(settings.vibration))") { settings.vibration.toggle() }
-                        MenuItem("Screen shake: \(word(settings.shake))") { settings.shake.toggle() }
                     }
                     GridRow {
+                        MenuItem("Shake: \(word(settings.shake))") { settings.shake.toggle() }
+                        MenuItem("Scenery: \(settings.calmBackground ? "calm" : "full")") { settings.calmBackground.toggle() }
                         MenuItem("Tilt: \(settings.tilt.rawValue)") { settings.tilt = settings.tilt.next }
+                    }
+                    GridRow {
                         MenuItem(justCalibrated ? "Level set" : "Set level now") {
                             game.calibrate()
                             justCalibrated = true
                         }
-                    }
-                    GridRow {
-                        MenuItem("Start in: \(game.firstRoomName)") { game.chooseNextFirstRoom() }.gridCellColumns(2)
+                        MenuItem("Repeat guide") { game.repeatGuide() }
+                        MenuItem("Start: \(game.firstRoomName)") { game.chooseNextFirstRoom() }
                     }
                     if inFlight {
                         GridRow {
                             MenuItem("Restart") { game.restart() }
                             MenuItem("Quit to title") { game.quitToTitle() }
+                            MenuItem("Keep flying", inverted: true) { game.closeMenu() }
                         }
                     }
                 }
-                MenuItem(inFlight ? "Keep flying" : "Back", inverted: true) { game.closeMenu() }
+                if !inFlight { MenuItem("Back", inverted: true) { game.closeMenu() } }
             }
-            .frame(width: 440)
+            .frame(width: 620)
         }
     }
 
@@ -184,18 +295,22 @@ private struct OptionsMenu: View {
 private struct MenuItem: View {
     let label: String
     let inverted: Bool
+    let size: CGFloat
     let action: () -> Void
 
-    init(_ label: String, inverted: Bool = false, action: @escaping () -> Void) {
+    init(_ label: String, inverted: Bool = false, size: CGFloat = 17, action: @escaping () -> Void) {
         self.label = label
         self.inverted = inverted
+        self.size = size
         self.action = action
     }
 
     var body: some View {
         Button(action: action) {
             Text(label)
-                .font(.pixel(18))
+                .font(.pixel(size))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(inverted ? .white : .black)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(inverted ? .black : .white)

@@ -26,6 +26,10 @@ final class Settings {
     var effects = stored("effects") { didSet { UserDefaults.standard.set(effects, forKey: "effects") } }
     var vibration = stored("vibration") { didSet { UserDefaults.standard.set(vibration, forKey: "vibration") } }
     var shake = stored("shake") { didSet { UserDefaults.standard.set(shake, forKey: "shake") } }
+    /// Keeps the scenery behind the flight still.
+    var calmBackground = UserDefaults.standard.bool(forKey: "calmBackground") { didSet { UserDefaults.standard.set(calmBackground, forKey: "calmBackground") } }
+    /// The player has already flown through the steering lesson.
+    var knowsSteering = UserDefaults.standard.bool(forKey: "knowsSteering") { didSet { UserDefaults.standard.set(knowsSteering, forKey: "knowsSteering") } }
     var tilt = UserDefaults.standard.string(forKey: "tilt").flatMap(TiltFeel.init) ?? .normal {
         didSet { UserDefaults.standard.set(tilt.rawValue, forKey: "tilt") }
     }

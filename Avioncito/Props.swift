@@ -63,7 +63,9 @@ enum Props {
             for i in 0..<5 {
                 parts.box(w * (i.isMultiple(of: 2) ? 0.62 : 0.44), 0.09, 0.9, at: [0, 0.05 + Float(i) * 0.1, 0], i.isMultiple(of: 2) ? 0.75 : 0.12)
             }
-            return group([parts.entity(), rod(0.3, 0.13, at: [0, 0.62, 0], 0.85)])
+            let glow = rod(0.12, 0.2, at: [0, 0.82, 0], 1, glow: 4)
+            glow.name = "nozzle"
+            return group([parts.entity(), rod(0.3, 0.13, at: [0, 0.62, 0], 0.85), glow])
         case .vent:
             // A floor register: raised frame, dark duct and slats.
             var parts = Blocks()
@@ -89,15 +91,23 @@ enum Props {
         return group([ball(0.13, 1, glow: 3), rays.entity()])
     }
 
-    static func orrery() -> (root: Entity, arms: [Entity]) {
-        let root = group([ball(0.24, 0.95), rod(1, 0.03, at: [0, -0.6, 0], 0.3)])
+    /// `gap` is the empty place in the shape of the spark, and `star` fills it.
+    static func orrery() -> (root: Entity, arms: [Entity], gap: Entity, star: Entity) {
+        let star = spark()
+        var hole = Blocks()
+        for i in 0..<4 { hole.box(0.09, i.isMultiple(of: 2) ? 0.82 : 0.54, 0.05, at: .zero, 0.02, turn: .z(Float(i) * .pi / 4)) }
+        let gap = group([rod(0.06, 0.5, 0.95), hole.entity()])
+        gap.children[0].orientation = .x(.pi / 2)
+        gap.children[1].position.z = 0.06
+        star.position.z = 0.15
+        let root = group([gap, star, rod(1, 0.03, at: [0, -0.9, 0], 0.3)])
         let arms = [0.45, 0.65, 0.85].enumerated().map { i, reach -> Entity in
             let r = Float(reach)
             let arm = group([box(r, 0.035, 0.035, at: [r / 2, 0, 0], 0.7), ball(0.08 + Float(i) * 0.02, at: [r, 0, 0], 0.9)])
             root.addChild(arm)
             return arm
         }
-        return (root, arms)
+        return (root, arms, gap, star)
     }
 
     static func gear(_ r: Float, teeth: Int) -> Entity {
@@ -120,7 +130,7 @@ final class ObstacleModel {
     private let obstacle: Room.Obstacle
     private let ceiling: Float
     private var spin: Entity?, key: Entity?, flame: Entity?
-    private var wings: [Entity] = [], bolt: [Entity] = []
+    private var wings: [Entity] = [], bolt: [Entity] = [], ring: [Entity] = [], jaws: [Entity] = []
 
     init(_ o: Room.Obstacle, ceiling: Float) {
         obstacle = o
@@ -139,6 +149,8 @@ final class ObstacleModel {
             for x in [-1, 1] as [Float] {
                 for z in [-0.6, 0.6] as [Float] { blocks.box(0.13, h - 0.16, 0.13, at: [x * (w / 2 - 0.15), -0.08, z], 0.16) }
             }
+            // A closed front, because the space between the legs is solid too.
+            blocks.box(w - 0.3, h - 0.45, 0.9, at: [0, -0.2, 0], 0.3)
             add(Props.ball(0.07, at: [0, h / 2 - 0.32, 0.63], 0.9))
         case .shelf:
             // A wall shelf with books. Only the board is in the flight plane.
@@ -190,6 +202,10 @@ final class ObstacleModel {
         case .arc:
             bolt = (0..<14).map { _ in Props.box(0.075, 1, 0.075, 1, glow: 5) }
             bolt.forEach { add($0) }
+            ring = (0..<10).map { _ in Props.box(0.2, 0.08, 0.08, 1, glow: 3) }
+            jaws = ([-1, 1] as [Float]).map { side in Props.group([Props.box(0.1, 0.5, 0.3, at: [side * 0.1, 0.2, 0], 0.95)]) }
+            jaws.forEach { $0.position.y = -h / 2 }
+            (ring + jaws).forEach { add($0) }
             let hang = max(ceiling - y - h / 2, 0.1)
             add(Props.ball(0.16, at: [0, h / 2 + 0.1, 0], 0.16), Props.rod(hang, 0.04, at: [0, h / 2 + hang / 2 + 0.1, 0], 0.16))
         case .moth:
@@ -222,7 +238,29 @@ final class ObstacleModel {
             flame.scale = [1, 1 + 0.16 * sin(t * 17) * sin(t * 5.3), 1]
             flame.orientation = .z(0.14 * sin(t * 9) * sin(t * 3.7))
         }
-        if !bolt.isEmpty { strike(live: obstacle.isLive(at: time), t) }
+        if !bolt.isEmpty {
+            strike(live: obstacle.isLive(at: time), t)
+            warn(obstacle.cue(at: time))
+        }
+    }
+
+    /// A ring closes on the coil before it strikes, and the terminal opens before it stops.
+    private func warn(_ cue: Room.Obstacle.Cue) {
+        var closing: Float?, open: Float = 0
+        switch cue {
+        case .charging(let k): closing = Float(k)
+        case .ending(let k): open = Float(k)
+        case .quiet: open = 1
+        case .live: break
+        }
+        for (i, piece) in ring.enumerated() {
+            piece.isEnabled = closing != nil
+            guard let closing else { continue }
+            let a = Float(i) / Float(ring.count) * 2 * .pi, r = 1.3 - closing * 1.05
+            piece.position = [cos(a) * r, -Float(obstacle.height) / 2 + 0.3 + sin(a) * r, 0.35]
+            piece.orientation = .z(a + .pi / 2)
+        }
+        for (i, jaw) in jaws.enumerated() { jaw.orientation = .z((i == 0 ? 1 : -1) * open * 1.1) }
     }
 
     /// A new jagged path about 18 times a second: nine main segments and a five-segment branch.

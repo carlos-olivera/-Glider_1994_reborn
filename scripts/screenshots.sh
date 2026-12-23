@@ -43,8 +43,12 @@ capture() { # name, launch arguments, then the seconds to wait before each pictu
 }
 capture plain "-plain YES -demo 1" 6
 capture intro "" 3 2 2 5
-capture vestibule "-demo 0" 4 2
-capture gallery "-demo 1" 4 3
-capture conservatory "-demo 2" 4 3
-capture clockroom "-demo 3" 4 2
-capture dynamo "-demo 4" 4 2
+capture vestibule "-demo 0" 3 2
+capture archive "-demo 1" 4 2
+capture gallery "-demo 2" 5 3
+capture greenhouse "-demo 3" 5 3
+capture bellows "-demo 4" 5 3
+capture clockroom "-demo 5" 5 3
+capture moth "-demo 6" 5 3
+capture dynamo "-demo 7" 5 3
+capture dome "-demo 8" 6 4 3

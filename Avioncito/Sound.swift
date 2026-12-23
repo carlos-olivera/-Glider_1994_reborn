@@ -17,7 +17,8 @@ final class Sound {
         self.settings = settings
         // Ambient follows the silent switch and leaves other audio playing.
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
-        for name in ["gust", "bellows", "dew", "spark", "instrument", "crash", "exit", "zap", "music-title", "music-flight"] {
+        for name in ["gust", "bellows", "dew", "spark", "instrument", "crash", "exit", "brake", "hum-1", "hum-2",
+                     "fade-1", "fade-2", "charge-1", "charge-2", "music-title", "music-flight"] {
             guard let url = Bundle.main.url(forResource: name, withExtension: "wav") else { continue }
             players[name] = try? AVAudioPlayer(contentsOf: url)
             players[name]?.prepareToPlay()
@@ -43,6 +44,27 @@ final class Sound {
         player.volume = volume
         player.currentTime = 0
         player.play()
+    }
+
+    /// A sound that goes on until it is told to stop. Call every frame.
+    func loop(_ name: String, volume: Float) {
+        guard let player = players[name] else { return }
+        let on = settings.effects && volume > 0
+        if on { player.volume = volume }
+        guard on != player.isPlaying else { return }
+        if on {
+            player.numberOfLoops = -1
+            player.currentTime = 0
+            player.play()
+        } else {
+            player.pause()
+        }
+    }
+
+    /// The player braked in a column of air for the first time.
+    func confirm() {
+        play("brake", volume: 0.4)
+        tap(light)
     }
 
     private func tap(_ generator: UIImpactFeedbackGenerator, _ strength: CGFloat = 1) {

@@ -54,7 +54,7 @@ final class IntroModel {
     }
 
     /// A dandelion seed as one small mesh, because there are seventy of them.
-    private static func seed() -> Entity {
+    static func seed() -> Entity {
         var b = Blocks()
         b.box(0.036, 0.4, 0.036, at: [0, -0.12, 0], 1, glow: 0.9)
         b.box(0.1, 0.22, 0.1, at: [0, -0.36, 0], 0.2)

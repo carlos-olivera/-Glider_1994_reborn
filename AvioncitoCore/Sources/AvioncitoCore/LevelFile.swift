@@ -39,7 +39,7 @@ public enum LevelFile {
     // MARK: Rooms
 
     private static func room(_ r: Reader) -> Room? {
-        r.allow(["id", "name", "width", "height", "start", "exit", "elements", "demoRoute"])
+        r.allow(["id", "name", "width", "height", "background", "guide", "freeRetries", "start", "exit", "elements", "demoRoute"])
         let id = r.text("id"), name = r.text("name")
         if let name { r.place = name }
         guard let width = r.number("width", in: 8...40), let height = r.number("height", in: 7...10) else { return nil }
@@ -49,6 +49,9 @@ public enum LevelFile {
         var room = Room(id: id ?? "", name: name ?? "", width: width, height: height, start: start ?? Vec2(0, 0),
                         exit: exit ?? .init(bottom: 0, top: height, needsSpark: false),
                         lifts: [], obstacles: [], dew: [], spark: nil, instrument: nil, route: [])
+        if r.has("background") { room.background = r.text("background", of: Room.Background.allCases.map(\.rawValue)).flatMap(Room.Background.init) }
+        if r.has("guide") { room.lesson = r.text("guide", of: Room.Lesson.allCases.map(\.rawValue)).flatMap(Room.Lesson.init) }
+        if r.has("freeRetries") { room.freeRetries = r.flag("freeRetries") ?? false }
         for (i, json) in (r.list("elements") ?? []).enumerated() {
             add(Reader(json, at: "\(r.place), element \(i + 1)", r.log), to: &room, space)
         }
@@ -223,6 +226,7 @@ public enum LevelFile {
             return s
         }
 
+        func flag(_ key: String) -> Bool? { value(key, "true or false") }
         func list(_ key: String) -> [Any]? { value(key, "a list between [ and ]") }
         func object(_ key: String) -> Reader? { (value(key, "written between { and }") as [String: Any]?).map { Reader($0, at: "\(place), \(key)", log) } }
         func optional(_ key: String) -> Reader? { has(key) ? object(key) : nil }
