@@ -15,7 +15,10 @@ struct GameView: View {
             RealityView { content in
                 content.camera = .virtual
                 content.add(stage.root)
-                content.renderingEffects.customPostProcessing = .effect(stage.dots)
+                // Launch argument `-plain YES` shows the scene as RealityKit lights it.
+                if !UserDefaults.standard.bool(forKey: "plain") {
+                    content.renderingEffects.customPostProcessing = .effect(stage.dots)
+                }
                 subscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
                         let events = game.advance(by: event.deltaTime)

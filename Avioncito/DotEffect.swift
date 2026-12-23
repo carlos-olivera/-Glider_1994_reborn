@@ -59,7 +59,7 @@ final class DotEffect: PostProcessEffect, @unchecked Sendable {
 
     func postProcess(context: borrowing PostProcessEffectContext<any MTLCommandBuffer>) {
         let source = context.sourceColorTexture, target = context.targetColorTexture
-        var cell = UInt32(max(1, (Float(target.width) / Self.columns).rounded()))
+        var cell = max(1, (Float(target.width) / Self.columns).rounded())
         guard let reduce, let enlarge,
               let small = smallTexture((target.width + Int(cell) - 1) / Int(cell), (target.height + Int(cell) - 1) / Int(cell), device: context.device),
               let encoder = context.commandBuffer.makeComputeCommandEncoder() else { return }
@@ -77,20 +77,20 @@ final class DotEffect: PostProcessEffect, @unchecked Sendable {
         encoder.setTexture(source, index: 0)
         encoder.setTexture(context.sourceDepthTexture, index: 1)
         encoder.setTexture(small, index: 2)
-        dispatch(encoder, reduce, small)
+        dispatch(encoder, over: small)
 
         encoder.setComputePipelineState(enlarge)
-        encoder.setBytes(&cell, length: MemoryLayout<UInt32>.size, index: 0)
+        encoder.setBytes(&cell, length: MemoryLayout<Float>.size, index: 0)
         encoder.setTexture(small, index: 0)
         encoder.setTexture(target, index: 1)
-        dispatch(encoder, enlarge, target)
+        dispatch(encoder, over: target)
         encoder.endEncoding()
     }
 
-    private func dispatch(_ encoder: any MTLComputeCommandEncoder, _ state: any MTLComputePipelineState, _ size: any MTLTexture) {
-        let w = state.threadExecutionWidth, h = state.maxTotalThreadsPerThreadgroup / w
-        encoder.dispatchThreadgroups(MTLSize(width: (size.width + w - 1) / w, height: (size.height + h - 1) / h, depth: 1),
-                                     threadsPerThreadgroup: MTLSize(width: w, height: h, depth: 1))
+    private func dispatch(_ encoder: any MTLComputeCommandEncoder, over size: any MTLTexture) {
+        let group = 8
+        encoder.dispatchThreadgroups(MTLSize(width: (size.width + group - 1) / group, height: (size.height + group - 1) / group, depth: 1),
+                                     threadsPerThreadgroup: MTLSize(width: group, height: group, depth: 1))
     }
 
     private func smallTexture(_ width: Int, _ height: Int, device: any MTLDevice) -> (any MTLTexture)? {

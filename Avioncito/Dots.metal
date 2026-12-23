@@ -78,10 +78,10 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
     out.write(float4(on, 0, 0, 1), id);
 }
 
-kernel void enlargeDots(constant uint &cell [[buffer(0)]],
+kernel void enlargeDots(constant float &cell [[buffer(0)]],
                         texture2d<float> dots [[texture(0)]],
                         texture2d<float, access::write> out [[texture(1)]],
                         uint2 id [[thread_position_in_grid]]) {
     if (id.x >= out.get_width() || id.y >= out.get_height()) return;
-    out.write(float4(float3(dots.read(id / cell).r), 1), id);
+    out.write(float4(float3(dots.read(uint2(float2(id) / cell)).r), 1), id);
 }

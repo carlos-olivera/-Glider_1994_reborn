@@ -40,6 +40,7 @@ capture() { # name, launch arguments, then the seconds to wait before each pictu
     n=$((n + 1))
   done
 }
+capture plain "-plain YES -demo 1" 6
 capture intro "" 3 2 2 5
 capture vestibule "-demo 0" 4 2
 capture gallery "-demo 1" 4 3
