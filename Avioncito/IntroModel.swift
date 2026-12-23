@@ -122,9 +122,9 @@ final class IntroModel {
         hero.propeller.orientation = .x(t * 30)
 
         let a = calm ? 1 : ease(t / gust), b = calm ? 1 : ease(since / 3.6)
-        var eye = simd_mix([-1.5, 10.8, 9.5], [-1.2, 3.3, 4.2], .init(repeating: a))
-        eye = simd_mix(eye, [0.4, 3.2, 6.8], .init(repeating: b))
+        var eye = mix([-1.5, 10.8, 9.5], [-1.2, 3.3, 4.2], a)
+        eye = mix(eye, [0.4, 3.2, 6.8], b)
         if !calm { eye.x += sin(t * 0.4) * 0.35 }
-        return Shot(eye: eye, target: simd_mix([0, 3, 0], [0, 2.8, -5], .init(repeating: b)), wind: since > 0 ? max(1 - since / 1.6, 0) : 0)
+        return Shot(eye: eye, target: mix([0, 3, 0], [0, 2.8, -5], b), wind: since > 0 ? max(1 - since / 1.6, 0) : 0)
     }
 }

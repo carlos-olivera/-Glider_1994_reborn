@@ -71,7 +71,7 @@ extension simd_quatf {
     static func z(_ a: Float) -> simd_quatf { simd_quatf(angle: a, axis: [0, 0, 1]) }
 }
 
-func mix(_ a: Float, _ b: Float, _ t: Float) -> Float { a + (b - a) * t }
+func mix(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ t: Float) -> SIMD3<Float> { a + (b - a) * t }
 
 /// 0 to 1 with a soft start and end.
 func ease(_ t: Float) -> Float {
