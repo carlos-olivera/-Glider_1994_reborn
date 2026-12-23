@@ -63,9 +63,9 @@ enum Props {
             for i in 0..<5 {
                 parts.box(w * (i.isMultiple(of: 2) ? 0.62 : 0.44), 0.09, 0.9, at: [0, 0.05 + Float(i) * 0.1, 0], i.isMultiple(of: 2) ? 0.75 : 0.12)
             }
-            let glow = rod(0.12, 0.2, at: [0, 0.82, 0], 1, glow: 4)
+            let glow = rod(0.2, 0.26, at: [0, 0.84, 0], 1, glow: 4)
             glow.name = "nozzle"
-            return group([parts.entity(), rod(0.3, 0.13, at: [0, 0.62, 0], 0.85), glow])
+            return group([parts.entity(), rod(0.3, 0.13, at: [0, 0.62, 0], 0.2), glow])
         case .vent:
             // A floor register: raised frame, dark duct and slats.
             var parts = Blocks()

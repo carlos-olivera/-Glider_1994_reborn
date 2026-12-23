@@ -51,4 +51,4 @@ capture bellows "-demo 4" 5 3
 capture clockroom "-demo 5" 5 3
 capture moth "-demo 6" 5 3
 capture dynamo "-demo 7" 5 3
-capture dome "-demo 8" 6 4 3
+capture dome "-demo 8" 6 4 3 2

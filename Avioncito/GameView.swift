@@ -55,7 +55,7 @@ struct GameView: View {
         case .playing: hud
         case .paused: OptionsMenu(game: game)
         case .lost: result("The wind won")
-        case .won: result(game.session.isPractice ? "Room cleared" : "You crossed the observatory")
+        case .won: Late { result(game.session.isPractice ? "Room cleared" : "You crossed the observatory") }
         }
     }
 
@@ -87,12 +87,14 @@ struct GameView: View {
             HStack(alignment: .top, spacing: 0) {
                 Plate { Text(game.session.flight.room.name) }.allowsHitTesting(false)
                 Plate { planes }.allowsHitTesting(false)
-                Spacer()
+                Spacer(minLength: 0)
+                // At the top, because the lamps that it talks about are on the floor.
+                if let hint = game.hint { HintPlate(hint: hint, lean: game.lean, replays: game.hintReplays).allowsHitTesting(false) }
+                Spacer(minLength: 0)
                 score.allowsHitTesting(false)
                 menuButton
             }
             Spacer()
-            if let hint = game.hint { HintPlate(hint: hint, lean: game.lean, replays: game.hintReplays).allowsHitTesting(false) }
         }
     }
 
@@ -147,6 +149,20 @@ struct GameView: View {
     }
 }
 
+/// Leaves a moment to watch the end of the flight before anything covers it.
+private struct Late<Content: View>: View {
+    @ViewBuilder let content: Content
+    @State private var isShown = false
+
+    var body: some View {
+        Group { if isShown { content } else { Color.clear.allowsHitTesting(false) } }
+            .task {
+                try? await Task.sleep(for: .seconds(2.5))
+                isShown = true
+            }
+    }
+}
+
 /// Shown instead of the title when the player's level file cannot be flown.
 private struct LevelProblems: View {
     let game: Game
@@ -186,14 +202,15 @@ private struct HintPlate: View {
             if arrow > 0 { Text(">") }
         }
         .font(.pixel(18))
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
         .foregroundStyle(.white)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 12)
         .frame(height: 46)
         .background(.black)
         .border(.white, width: 2)
         .padding(3)
         .background(.black)
-        .padding(.bottom, 8)
         .task(id: Demo(hint: hint, replays: replays)) { await demonstrate() }
     }
 
@@ -238,7 +255,7 @@ private struct HintPlate: View {
         case .center: "Hold it level"
         case .right: "Tilt right"
         case .level: "Level off over the light"
-        case .dive: "Too high? Tip the top edge away to dive"
+        case .dive: "Tip the top edge away to dive"
         case .findSpark: "Get the star"
         case .carrySpark: "Take the star to the planets"
         }

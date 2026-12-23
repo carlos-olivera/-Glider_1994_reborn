@@ -48,10 +48,10 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
     move *= mix(.15, 1.0, smoothstep(.4, 2.0, abs(near - u.focus)));
 
     // Moving air smears what is behind it: sideways for a gust, upwards in a column.
-    // A gust leaves the flight plane sharp, so that the plane and its obstacles stay readable.
+    // A gust and blown air leave the flight plane sharp, so that the plane and its obstacles stay readable.
     float3 eye = u.toWorld[3].xyz, ray = eye + (world - eye) * clamp(u.focus / near, 0.0, 1.0);
     float inside = u.column.w * smoothstep(u.column.y * 1.25, u.column.y * .7, abs(ray.x - u.column.x))
-        * step(ray.y, u.column.z) * step(u.focus - .6, near);
+        * step(ray.y, u.column.z) * step(u.focus + mix(1.0, -.6, u.hot), near);
     move += float2(.05 * u.wind * step(u.focus + 1, near), 0) + float2(0, .05 * (1 - u.hot)) * inside;
     float2 shimmer = float2((sin(ray.y * 5 - u.clock * 9) + .5 * sin(ray.y * 11 - u.clock * 14)) * inside * u.hot * .0055, 0);
 

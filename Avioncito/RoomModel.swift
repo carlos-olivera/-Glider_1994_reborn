@@ -101,7 +101,7 @@ final class RoomModel {
         obstacles.forEach { $0.update(at: time) }
         for (e, l) in zip(lifts, room.lifts) where l.kind == .bellows {
             // Swells while it fills, and its mouth lights up just before it blows.
-            e.scale.y = 0.6 + 0.75 * Float(l.fill(at: time))
+            e.scale.y = 0.5 + 1.3 * Float(l.fill(at: time))
             e.findEntity(named: "nozzle")?.isEnabled = l.wait(at: time) < 0.4
         }
         for (i, e) in drops.enumerated() {

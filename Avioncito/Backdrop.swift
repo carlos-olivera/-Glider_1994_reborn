@@ -46,9 +46,10 @@ final class Backdrop {
     func update(_ moment: Moment) { animate(moment) }
 
     private func add(_ e: Entity, _ x: Float, _ y: Float, _ z: Float = wall) -> Entity {
-        e.position = [x, y, z]
-        root.addChild(e)
-        return e
+        let holder = Props.group([e])
+        holder.position = [x, y, z]
+        root.addChild(holder)
+        return holder
     }
 
     /// Moves `value` towards `goal`, all the way in about `seconds`.
@@ -91,7 +92,7 @@ final class Backdrop {
             var x: Float = 0.3, i = row * 7
             while x < w - 0.5 {
                 let wide = 0.16 + Float(i * 5 % 4) * 0.07, tall = 0.8 + Float(i * 7 % 5) * 0.12
-                if i % 11 != 3 { shelves.box(wide, tall, 0.4, at: [x, y + 0.06 + tall / 2, Self.wall], i % 3 == 0 ? 0.22 : i % 3 == 1 ? 0.1 : 0.15) }
+                if i % 11 != 3 { shelves.box(wide, tall, 0.4, at: [x, y + 0.06 + tall / 2, Self.wall], i % 3 == 0 ? 0.16 : i % 3 == 1 ? 0.07 : 0.11) }
                 x += wide + 0.05
                 i += 1
             }
@@ -183,14 +184,20 @@ final class Backdrop {
         }
         _ = add(dial.entity(), x, h / 2)
         let hand = add(Props.group([Props.box(0.13, 2.6, 0.1, at: [0, 1.2, 0], 0.7), Props.rod(0.2, 0.18, 0.5)]), x, h / 2, Self.wall + 0.15)
-        for (i, at) in [0.12, 0.88].enumerated() {
-            let wheel = add(Props.gear(1.5, teeth: 12), w * Float(at), i == 0 ? 6.4 : 2.4)
-            wheel.scale.z = 0.4
+        // The works sit inside the dial and stay dark, so that only the real gear looks like one.
+        let cogs = ([[-0.8, 0.7], [0.85, -0.6]] as [SIMD2<Float>]).map { at -> Entity in
+            var cog = Blocks()
+            for i in 0..<12 {
+                let q = simd_quatf.z(Float(i) / 12 * 2 * .pi)
+                cog.box(0.34, 0.3, 0.1, at: q.act([0, 0.75, 0]), 0.1, turn: q)
+            }
+            return add(cog.entity(), x + at.x, h / 2 + at.y, Self.wall - 0.1)
         }
         animate = { now in
             // One turn for every trip of the gear, so that the hand points up when the gear is highest.
             let turn = now.calm ? 0 : Float(now.time / period - 0.25)
             hand.orientation = .z(-turn * 2 * .pi)
+            for (i, cog) in cogs.enumerated() { cog.orientation = .z((i == 0 ? 1 : -1) * turn * 4 * .pi) }
         }
     }
 
@@ -207,8 +214,11 @@ final class Backdrop {
             }
             _ = add(frame.entity(), x, 4.7)
             let wings = ([-1, 1] as [Float]).map { side -> Entity in
-                let wing = Props.group([Props.box(0.7, 0.9, 0.04, at: [side * 0.38, 0.12, 0], 0.32)])
-                return wing
+                var wing = Blocks()
+                wing.box(0.85, 0.5, 0.04, at: [side * 0.42, 0.3, 0], 0.32, turn: .z(side * 0.5))
+                wing.box(0.5, 0.36, 0.04, at: [side * 0.3, -0.18, 0], 0.22, turn: .z(-side * 0.6))
+                wing.box(0.04, 0.4, 0.04, at: [side * 0.12, 0.62, 0], 0.5, turn: .z(-side * 0.4))
+                return wing.entity()
             }
             let body = add(Props.group([Props.rod(0.9, 0.09, 0.5)] + wings), x, 4.7, Self.wall + 0.1)
             return Figure(body: body, wings: wings)
@@ -219,7 +229,7 @@ final class Backdrop {
             for (i, f) in figures.enumerated() {
                 let k = now.calm ? 1 : ease((since - Float(i) * 0.08) / 1.1)
                 f.body.orientation = .y(k * 2 * .pi)
-                for (j, wing) in f.wings.enumerated() { wing.orientation = .y((j == 0 ? -1 : 1) * k * 1.2) }
+                for (j, wing) in f.wings.enumerated() { wing.orientation = .y((j == 0 ? -1 : 1) * k * 0.9) }
             }
         }
     }
@@ -244,12 +254,13 @@ final class Backdrop {
 
     /// Nine stars, one for each room. Lighting the instrument joins them into a plane, and the first seed flies out with it.
     private func constellation(_ room: Room, _ w: Float) {
-        let points: [SIMD2<Float>] = [[-1.2, 1.7], [-0.4, 1.35], [2.6, -0.1], [0.6, -0.5], [-0.7, -1.9], [-1.3, -1.9], [-0.6, -0.5], [-0.5, 0], [-1.8, 0.2]]
-        let middle = SIMD2<Float>(min(Float(room.instrument?.x ?? room.width - 4), w - 3.4), 5.1)
-        let stars = points.map { p in add(Props.box(0.2, 0.2, 0.2, 1, glow: 4), middle.x + p.x, middle.y + p.y) }
+        let points: [SIMD2<Float>] = [[-1, 1.45], [-0.35, 1.15], [2.2, -0.1], [0.5, -0.4], [-0.6, -1.6], [-1.1, -1.6], [-0.5, -0.4], [-0.4, 0], [-1.5, 0.2]]
+        // Left of the instrument, where its warm air does not bend the lines, and in front of the columns.
+        let middle = SIMD2<Float>(Float(room.instrument?.x ?? room.width) - 2.9, 5.1), z: Float = -2.3
+        let stars = points.map { p in add(Props.box(0.2, 0.2, 0.2, 1, glow: 4), middle.x + p.x, middle.y + p.y, z) }
         let lines = points.indices.map { i -> Entity in
             let a = points[i], b = points[(i + 1) % points.count], d = b - a
-            let line = add(Props.box(length(d), 0.06, 0.06, 1, glow: 2), middle.x + (a.x + b.x) / 2, middle.y + (a.y + b.y) / 2)
+            let line = add(Props.box(length(d), 0.08, 0.08, 1, glow: 3), middle.x + (a.x + b.x) / 2, middle.y + (a.y + b.y) / 2, z)
             line.orientation = .z(atan2(d.y, d.x))
             line.isEnabled = false
             return line
