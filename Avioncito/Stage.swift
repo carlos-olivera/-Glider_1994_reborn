@@ -1,4 +1,5 @@
 import AvioncitoCore
+import Foundation
 import RealityKit
 import simd
 
