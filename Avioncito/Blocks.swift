@@ -13,9 +13,9 @@ enum Shade {
         if let known = cache[key] { return known }
         var m = PhysicallyBasedMaterial()
         m.baseColor = .init(tint: UIColor(white: CGFloat(pow(grey, 1 / 2.2)), alpha: 1))
-        m.roughness = 1
-        m.metallic = 0
-        m.specular = 0
+        m.roughness = 1.0
+        m.metallic = 0.0
+        m.specular = 0.0
         if glow > 0 {
             m.emissiveColor = .init(color: .white)
             m.emissiveIntensity = glow
