@@ -28,12 +28,15 @@ final class Stage {
     private var run = -1
     private var lastCamera: float4x4?
 
+    /// How much of the flight plane an iPhone's wide screen shows per metre of distance.
+    private static let viewWidthPerMetre: Float = 1.7
+
     init() {
         camera.camera.fieldOfViewInDegrees = 45
         camera.camera.fieldOfViewOrientation = .vertical
         camera.camera.near = 0.3
         camera.camera.far = 60
-        sun.light.intensity = 3200
+        sun.light.intensity = 1400
         sun.shadow = .init(maximumDistance: 26, depthBias: 2)
         end = Props.box(0.3, 9, 5, at: [-0.15, 4.5, -1], 0.45)
         hero.root.scale = .init(repeating: 1.6)
@@ -112,7 +115,7 @@ final class Stage {
         }
         index = session.roomIndex
         showNeighbours()
-        eye = [left + 5.2, 5, 10]
+        eye = [left + 8.6, 5, 10]
         heading = 0
         wind = 1
         lastCamera = nil
@@ -149,7 +152,7 @@ final class Stage {
 
     private func light(_ i: Int, at p: SIMD3<Float>, power: Float) {
         lamps[i].position = p
-        lamps[i].light.intensity = power * 14_000
+        lamps[i].light.intensity = power * 6_000
     }
 
     private func fly(_ f: Flight, dt: Float, look: inout DotEffect.Look) {
@@ -174,8 +177,10 @@ final class Stage {
         hero.propeller.orientation *= .x(dt * (12 + 9 * abs(vx)))
         hero.root.isEnabled = f.status != .crashed
 
-        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, 3.9), 5.2) + 0.4, 9.6 + hypot(vx, vy) * 0.3)
-        if index == 0 { want.x = max(want.x, 5.2) }
+        var want = SIMD3<Float>(x + vx * 0.55 + 0.6, min(max(y, 3.9), 5.8) + 0.4, 9.6 + hypot(vx, vy) * 0.3)
+        // Keeps the ends of the row at the edges of a wide screen, not in the middle of it.
+        let reach = want.z * Self.viewWidthPerMetre / 2, width = parts.reduce(0) { $0 + Float($1.room.width) }
+        want.x = min(max(want.x, reach), max(width - reach, reach))
         eye += (want - eye) * min(dt * 2.6, 1)
         camera.look(at: [eye.x * 0.75 + x * 0.25, eye.y - 0.5, 0], from: eye, relativeTo: nil)
         look.focusDistance = distance(eye, hero.root.position)

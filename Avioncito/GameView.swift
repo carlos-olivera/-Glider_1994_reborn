@@ -7,6 +7,7 @@ struct GameView: View {
     @Bindable var game: Game
     @State private var stage = Stage()
     @State private var subscription: EventSubscription?
+    @State private var framesUntilEffect = 3
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -15,15 +16,18 @@ struct GameView: View {
             RealityView { content in
                 content.camera = .virtual
                 content.add(stage.root)
-                // Launch argument `-plain YES` shows the scene as RealityKit lights it.
-                if !UserDefaults.standard.bool(forKey: "plain") {
-                    content.renderingEffects.customPostProcessing = .effect(stage.dots)
-                }
                 subscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     MainActor.assumeIsolated {
                         let events = game.advance(by: event.deltaTime)
                         stage.update(game: game, events: events, dt: event.deltaTime, calm: reduceMotion)
+                        if framesUntilEffect > 0 { framesUntilEffect -= 1 }
                     }
+                }
+            } update: { content in
+                // RealityKit stops the app if an effect is set before the view has drawn.
+                // Launch argument `-plain YES` shows the scene as RealityKit lights it.
+                if framesUntilEffect == 0, !UserDefaults.standard.bool(forKey: "plain") {
+                    content.renderingEffects.customPostProcessing = .effect(stage.dots)
                 }
             }
             .ignoresSafeArea()
