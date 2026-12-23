@@ -13,13 +13,29 @@ xcrun simctl boot "$device" || true
 xcrun simctl bootstatus "$device" -b
 xcrun simctl install "$device" "$app"
 
+running() { [[ "$(xcrun simctl spawn "$device" launchctl list)" == *org.avioncito.game* ]]; }
+
+explain() { # why the app stopped
+  cat "$out"/*.txt || true
+  xcrun simctl spawn "$device" log show --last 3m --style compact \
+    --predicate 'process == "Avioncito" AND messageType >= error OR eventMessage CONTAINS "org.avioncito.game" AND eventMessage CONTAINS "exit"' | tail -60 | cut -c1-600
+  sleep 30
+  python3 "$(dirname "$0")/crash-summary.py" ~/Library/Logs/DiagnosticReports/Avioncito*.ips || true
+}
+
 capture() { # name, launch arguments, then the seconds to wait before each picture
   local name=$1 args=$2; shift 2
   # shellcheck disable=SC2086
-  xcrun simctl launch --terminate-running-process "$device" org.avioncito.game $args
+  xcrun simctl launch --terminate-running-process --stdout="$PWD/$out/$name-out.txt" --stderr="$PWD/$out/$name-err.txt" \
+    "$device" org.avioncito.game $args
   local n=1
   for wait in "$@"; do
     sleep "$wait"
+    if ! running; then
+      echo "The app stopped during $name"
+      explain
+      exit 1
+    fi
     xcrun simctl io "$device" screenshot "$out/$name-$n.png"
     n=$((n + 1))
   done
@@ -30,4 +46,3 @@ capture gallery "-demo 1" 4 3
 capture conservatory "-demo 2" 4 3
 capture clockroom "-demo 3" 4 2
 capture dynamo "-demo 4" 4 2
-xcrun simctl spawn "$device" launchctl list | grep -q org.avioncito.game || { echo "The app is no longer running"; exit 1; }
