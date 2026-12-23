@@ -34,10 +34,11 @@ final class Air {
     private func random(_ a: Float, _ b: Float) -> Float { .random(in: a...b) }
 
     /// A fast sideways gust: long streaks that curl, with fluff tumbling in between.
+    /// It blows behind the plane, which must stay readable.
     func gust(x: Float, y: Float, spread: Float, count: Int = 46) {
         for i in 0..<count {
             let line = i % 3 > 0, k = random(0, 1)
-            add(Particle(p: [x - random(0, 5), y + random(-0.5, 0.5) * spread, random(-1.2, 1.8)], v: [9 + k * 7, 0, 0], life: 0.9 + k * 0.7,
+            add(Particle(p: [x - random(0, 5), y + random(-0.5, 0.5) * spread, random(-2.6, -0.5)], v: [9 + k * 7, 0, 0], life: 0.9 + k * 0.7,
                          radius: line ? 0.022 : 0.06 + k * 0.04, stretch: line ? 0.13 : 0.03, drag: 0.7, swirl: 1.5 + k * 3, phase: k * 6))
         }
     }

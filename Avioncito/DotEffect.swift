@@ -46,6 +46,11 @@ final class DotEffect: PostProcessEffect, @unchecked Sendable {
     private var enlarge: MTLComputePipelineState?
     private var small: MTLTexture?
 
+    private let drawn = OSAllocatedUnfairLock(initialState: false)
+
+    /// Whether at least one frame has gone through the effect.
+    var hasDrawn: Bool { drawn.withLock { $0 } }
+
     func set(_ value: Look) { look.withLock { $0 = value } }
 
     func prepare(for device: any MTLDevice) {
@@ -85,6 +90,7 @@ final class DotEffect: PostProcessEffect, @unchecked Sendable {
         encoder.setTexture(target, index: 1)
         dispatch(encoder, over: target)
         encoder.endEncoding()
+        drawn.withLock { $0 = true }
     }
 
     private func dispatch(_ encoder: any MTLComputeCommandEncoder, over size: any MTLTexture) {

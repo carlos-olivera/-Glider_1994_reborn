@@ -8,6 +8,9 @@ struct GameView: View {
     @State private var stage = Stage()
     @State private var subscription: EventSubscription?
     @State private var framesUntilEffect = 3
+    @State private var isReady = false
+    /// Launch argument `-plain YES` shows the scene as RealityKit lights it.
+    private let isPlain = UserDefaults.standard.bool(forKey: "plain")
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
@@ -21,12 +24,12 @@ struct GameView: View {
                         let events = game.advance(by: event.deltaTime)
                         stage.update(game: game, events: events, dt: event.deltaTime, calm: reduceMotion)
                         if framesUntilEffect > 0 { framesUntilEffect -= 1 }
+                        if !isReady { isReady = isPlain || stage.dots.hasDrawn }
                     }
                 }
             } update: { content in
                 // RealityKit stops the app if an effect is set before the view has drawn.
-                // Launch argument `-plain YES` shows the scene as RealityKit lights it.
-                if framesUntilEffect == 0, !UserDefaults.standard.bool(forKey: "plain") {
+                if framesUntilEffect == 0, !isPlain {
                     // With antialiasing on, RealityKit drops the depth that the blur and outlines need.
                     content.renderingEffects.antialiasing = .none
                     content.renderingEffects.customPostProcessing = .effect(stage.dots)
@@ -38,7 +41,7 @@ struct GameView: View {
                 .onTapGesture { if game.phase != .paused { game.tap() } }
             overlay
             // Hides the grey frames before the dot effect starts.
-            if framesUntilEffect > 0 { Color.black.ignoresSafeArea() }
+            if !isReady { Color.black.ignoresSafeArea() }
         }
         .background(.black)
         .onChange(of: scenePhase) { _, phase in if phase != .active { game.pause() } }
