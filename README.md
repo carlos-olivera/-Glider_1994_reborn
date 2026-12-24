@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/images/icon.png" width="128" alt="A toy propeller plane drawn in black and white pixels">
+<img src="docs/images/title.png" width="720" alt="The title screen: the word Avioncito in solid letters under the dome of the observatory, with the plane above it">
 
 # Avioncito
 
@@ -25,11 +25,13 @@ A wooden toy plane is loose in an abandoned observatory, at night. It has no eng
 
 ## The nine rooms
 
-| | | |
-| --- | --- | --- |
-| ![Vestibule](docs/images/0-vestibule.png) **Vestibule.** Brake over a lamp and fly on. Crashes are free here. | ![Archive](docs/images/1-archive.png) **Archive.** Over the table, under the basket. | ![Gallery](docs/images/2-gallery.png) **Gallery.** A candle lifts you, if you keep off its flame. |
-| ![Greenhouse](docs/images/3-greenhouse.png) **Greenhouse.** Carry the star to the planets to open the door. | ![Bellows room](docs/images/4-bellows.png) **Bellows room.** Wait for the breath, then cross. | ![Clock room](docs/images/5-clock-room.png) **Clock room.** Be there when the gear is not. |
-| ![Moth house](docs/images/6-moth-house.png) **Moth house.** Two clockwork moths, two heights to choose. | ![Dynamo room](docs/images/7-dynamo-room.png) **Dynamo room.** Cross between two bolts. | ![Dome](docs/images/8-dome.png) **Dome.** Everything at once, then the sky. |
+| | |
+| --- | --- |
+| ![Vestibule](docs/images/0-vestibule.png)<br>**Vestibule.** Brake over a lamp and fly on. Crashes are free here. | ![Archive](docs/images/1-archive.png)<br>**Archive.** Over the table, under the basket. |
+| ![Gallery](docs/images/2-gallery.png)<br>**Gallery.** A candle lifts you, if you keep off its flame. | ![Greenhouse](docs/images/3-greenhouse.png)<br>**Greenhouse.** Carry the star to the planets to open the door. |
+| ![Bellows room](docs/images/4-bellows.png)<br>**Bellows room.** Wait for the breath, then cross. | ![Clock room](docs/images/5-clock-room.png)<br>**Clock room.** Be there when the gear is not. |
+| ![Moth house](docs/images/6-moth-house.png)<br>**Moth house.** Two clockwork moths, two heights to choose. | ![Dynamo room](docs/images/7-dynamo-room.png)<br>**Dynamo room.** Cross between two bolts. |
+| ![Dome](docs/images/8-dome.png)<br>**Dome.** Everything at once, then the sky. | |
 
 Collect dew for points, but each drop makes the plane heavier. You have three planes. When they are gone, or when dew is left behind, you can practice a room on its own.
 
