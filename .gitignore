@@ -1,0 +1,11 @@
+.DS_Store
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+Package.resolved
+build/
+build.log
+shots/
+node_modules
+*.pdf

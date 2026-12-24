@@ -1,0 +1,37 @@
+name: Build
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test the game rules
+        run: swift test --package-path AvioncitoCore
+      - name: Build for the simulator
+        run: ./scripts/build.sh
+
+  # RealityKit needs a real GPU, which the simulator only has on Apple silicon.
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the simulator
+        run: ./scripts/build.sh
+      - name: Run the app and take screenshots
+        run: ./scripts/screenshots.sh build/Build/Products/Debug-iphonesimulator/Avioncito.app shots
+      - name: Show screenshots in the log
+        if: always()
+        run: for f in shots/*.png; do [ -e "$f" ] || continue; sips -Z 1311 "$f" --out "$f" > /dev/null; echo "PNG $f $(base64 -i "$f")"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: shots
