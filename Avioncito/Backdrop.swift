@@ -215,8 +215,8 @@ final class Backdrop {
             _ = add(frame.entity(), x, 4.7)
             let wings = ([-1, 1] as [Float]).map { side -> Entity in
                 var wing = Blocks()
-                wing.box(0.85, 0.5, 0.04, at: [side * 0.42, 0.3, 0], 0.32, turn: .z(side * 0.5))
-                wing.box(0.5, 0.36, 0.04, at: [side * 0.3, -0.18, 0], 0.22, turn: .z(-side * 0.6))
+                wing.box(0.85, 0.5, 0.04, at: [side * 0.42, 0.3, 0], 0.5, turn: .z(side * 0.5))
+                wing.box(0.5, 0.36, 0.04, at: [side * 0.3, -0.18, 0], 0.4, turn: .z(-side * 0.6))
                 wing.box(0.04, 0.4, 0.04, at: [side * 0.12, 0.62, 0], 0.5, turn: .z(-side * 0.4))
                 return wing.entity()
             }
@@ -229,7 +229,7 @@ final class Backdrop {
             for (i, f) in figures.enumerated() {
                 let k = now.calm ? 1 : ease((since - Float(i) * 0.08) / 1.1)
                 f.body.orientation = .y(k * 2 * .pi)
-                for (j, wing) in f.wings.enumerated() { wing.orientation = .y((j == 0 ? -1 : 1) * k * 0.9) }
+                for (j, wing) in f.wings.enumerated() { wing.orientation = .y((j == 0 ? -1 : 1) * k * 0.45) }
             }
         }
     }

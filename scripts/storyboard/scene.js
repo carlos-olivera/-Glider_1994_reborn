@@ -46,7 +46,7 @@ export function plane() {
 export function obstacle(o, ceiling = 9) {
   const { width: w, height: h } = o, g = group(), wood = grey(0.5), dark = grey(0.16), pale = grey(0.9);
   if (o.kind === 'table') {
-    g.add(box(w, 0.16, 1.5, 0, h / 2 - 0.08, 0, pale), box(w * 0.8, 0.3, 1.2, 0, h / 2 - 0.32, 0, wood), ball(0.07, 0, h / 2 - 0.32, 0.63, pale));
+    g.add(box(w, 0.16, 1.5, 0, h / 2 - 0.08, 0, pale), box(w * 0.8, 0.3, 1.2, 0, h / 2 - 0.32, 0, wood), box(w - 0.3, h - 0.45, 0.9, 0, -0.2, 0, grey(0.3)), ball(0.07, 0, h / 2 - 0.32, 0.63, pale));
     for (const x of [-1, 1]) for (const z of [-0.6, 0.6]) g.add(rod(h - 0.16, 0.05, x * (w / 2 - 0.15), -0.08, z, dark, 0.1));
   } else if (o.kind === 'shelf') {
     g.add(box(w, h * 0.6, 3.2, 0, 0, -1.2, pale));

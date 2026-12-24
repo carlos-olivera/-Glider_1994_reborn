@@ -51,9 +51,9 @@ function portrait(index, wide) {
 const phone = new Camera1Bit(656, 303);
 /** About what the phone shows at that moment. */
 function still(index, flight) {
-  const x = row.parts[index].x + flight.x, reach = 10.4 * 0.9, middle = rooms[index].height / 2;
+  const x = row.parts[index].x + flight.x, reach = 12 * 0.9, middle = rooms[index].height / 2;
   row.pose(index, flight);
-  const eye = new Vector3(Math.min(Math.max(x + 2.2, reach), Math.max(row.width - reach, reach)), Math.min(Math.max(flight.y, middle - 0.5), middle + 0.5) + 0.2, 10.4);
+  const eye = new Vector3(Math.min(Math.max(x + 2.2, reach), Math.max(row.width - reach, reach)), middle + 0.3 + Math.min(Math.max((flight.y - middle) * 0.1, -0.15), 0.15), 12);
   return phone.shoot(row.scene, eye, new Vector3(eye.x, eye.y - 0.25, 0));
 }
 const small = new Camera1Bit(360, 240);

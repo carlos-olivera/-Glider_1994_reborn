@@ -13,6 +13,8 @@ public struct Session: Sendable {
     public private(set) var flight: Flight
     /// Crashes in the current room since the plane came in.
     public private(set) var crashesHere = 0
+    /// The last of them was in the upper half of the room, where dropping sooner would have helped.
+    public private(set) var crashedHigh = false
     /// Drops carried out of each room that was crossed.
     public private(set) var deliveredDew: [Int: Int] = [:]
     private var litRooms: Set<Int> = []
@@ -48,6 +50,7 @@ public struct Session: Sendable {
                 deliveredDew[roomIndex] = flight.collectedDew.count
             case .crashed:
                 crashesHere += 1
+                crashedHigh = flight.position.y > flight.room.height / 2
                 if !isPractice, !flight.room.freeRetries { lives -= 1 }
             case .dew, .spark, .gust: break
             }

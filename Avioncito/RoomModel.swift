@@ -67,6 +67,8 @@ final class RoomModel {
         s.box(w, 1.6, 0.3, at: [w / 2, 0.8, back], Self.wall)
         s.box(w, 0.9, 0.3, at: [w / 2, h - 0.45, back], Self.wall)
         s.box(w, 0.16, 0.6, at: [w / 2, 1.66, back + 0.1], 0.8)
+        // Dark columns keep the bright lines of the constellation in sight.
+        let column: Float = room.background == .constellation ? 0.25 : 0.7
         let bays = Int((w / 4).rounded()), bay = w / Float(bays)
         for i in 0..<bays {
             let x = (Float(i) + 0.5) * bay
@@ -74,8 +76,8 @@ final class RoomModel {
                 s.box(0.75, h, 0.36, at: [x + side * (bay / 2 - 0.375), h / 2, back], Self.wall)
                 s.box(0.1, h - 2, 0.1, at: [x + side * 0.42, h / 2 + 0.3, back], Self.wall)
             }
-            root.addChild(Props.rod(h, 0.2, at: [x - bay / 2, h / 2, back + 0.4], 0.7))
-            for y in [0.15, h - 0.3] { s.box(0.7, 0.3, 0.7, at: [x - bay / 2, y, back + 0.4], 0.7) }
+            root.addChild(Props.rod(h, 0.2, at: [x - bay / 2, h / 2, back + 0.4], column))
+            for y in [0.15, h - 0.3] { s.box(0.7, 0.3, 0.7, at: [x - bay / 2, y, back + 0.4], column) }
             for j in 1..<4 { s.box(bay - 1.4, 0.1, 0.1, at: [x, 1.6 + Float(j) * 1.6, back], Self.wall) }
             for k in 0..<7 {
                 let a = Float(i * 7 + k * 13), size: Float = k.isMultiple(of: 3) ? 0.16 : 0.09

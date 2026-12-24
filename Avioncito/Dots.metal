@@ -76,7 +76,9 @@ kernel void reduceToDots(constant DotUniforms &u [[buffer(0)]],
     float a = eyeAt(depth, u, uv0 - float2(0, px.y)).z, b = eyeAt(depth, u, uv0 + float2(0, px.y)).z;
     float jump = max(max(l, r), max(a, b)) - c.z;
     float bend = max(abs(l + r - 2 * c.z), abs(a + b - 2 * c.z));
-    if (blur < .5 && length(move * size) < 7 && min(jump, bend) > .03 * near)
+    // Around the flight plane the outline stays even where the air behind it is smeared.
+    bool besidePlane = max(max(l, r), max(a, b)) > -(u.focus + 1);
+    if (blur < .5 && (besidePlane || length(move * size) < 7) && min(jump, bend) > .03 * near)
         on = light < .3 && jump > .3 ? 0 : (light < .22 ? 1 : 0);
     out.write(float4(on, 0, 0, 1), id);
 }

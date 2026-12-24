@@ -32,7 +32,7 @@ public struct Guide: Sendable {
         var braked = false
         switch room.lesson {
         case .steer? where teaches && step != .done: (hint, braked) = steer(by: dt, controls.lean, flight)
-        case .dive? where session.crashesHere >= 2 && !hasDived: hint = .dive
+        case .dive? where session.crashesHere >= 2 && session.crashedHigh && !hasDived: hint = .dive
         default:
             // Someone who found another way out of the first room is let through.
             if step != nil { step = .done }

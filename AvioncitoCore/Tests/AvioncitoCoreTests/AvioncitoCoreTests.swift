@@ -244,15 +244,26 @@ final class AvioncitoCoreTests: XCTestCase {
     }
 
     func testGuideShowsDivingAfterTwoCrashes() throws {
+        // Two falls to the floor: dropping sooner is the last thing to suggest.
         var session = Session(rooms: try rooms(), startAt: 1, practice: true), guide = Guide(teachSteering: false)
-        while session.crashesHere < 2 {
-            XCTAssertNil(guide.hint)
-            _ = session.advance(by: 1.0 / 60, controls: Controls())
-            session.proceed()
-        }
+        crashTwice(&session, lean: 0)
+        XCTAssertEqual(hints(&session, &guide, 0, seconds: 0.1).hints, [])
+
+        // Two crashes into the hanging basket.
+        var room = try rooms()[1]
+        room.start = Vec2(9.5, 7)
+        session = Session(rooms: [room], practice: true)
+        crashTwice(&session, lean: 1)
         XCTAssertEqual(hints(&session, &guide, 0, seconds: 0.1).hints, [.dive])
         _ = guide.advance(by: 1.0 / 60, controls: Controls(dive: true), session: session)
         XCTAssertNil(guide.hint)
+    }
+
+    private func crashTwice(_ session: inout Session, lean: Double) {
+        while session.crashesHere < 2 {
+            _ = session.advance(by: 1.0 / 60, controls: Controls(lean: lean))
+            session.proceed()
+        }
     }
 
     func testGuidePointsAtTheSparkThenTheInstrument() throws {

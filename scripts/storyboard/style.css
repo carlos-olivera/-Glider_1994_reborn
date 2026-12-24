@@ -4,10 +4,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; color: #000; font: 10.5pt/1.42 Inter, "Helvetica Neue", Arial, sans-serif; }
 section { position: relative; width: 297mm; height: 209.9mm; padding: 12mm 14mm 13mm; break-after: page; overflow: hidden; }
+section:first-of-type::after { content: none; }
 section:last-of-type { break-after: auto; }
 section::after { content: attr(data-foot); position: absolute; right: 14mm; bottom: 6mm; font-size: 8pt; color: #555; }
 h1, h2 { font-family: Pixel; font-weight: 600; line-height: 1.05; margin: 0; }
-h1 { font-size: 46pt; } h2 { font-size: 24pt; }
+h1 { font-size: 34pt; } h2 { font-size: 24pt; }
 h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; }
 p { margin: 0 0 2.4mm; max-width: 185mm; }
 ul, ol { margin: 0 0 3mm; padding-left: 5mm; } li { margin-bottom: 1mm; }
