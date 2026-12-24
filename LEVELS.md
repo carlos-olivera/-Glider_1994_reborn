@@ -6,7 +6,7 @@ All rooms are in one JSON file: `AvioncitoCore/Sources/AvioncitoCore/Resources/l
 
 1. In Files on the iPhone, open On My iPhone, Avioncito. `levels-original.json` is a copy of the built-in levels.
 2. Save an edited copy as `levels.json` in the same folder. With a cable, Finder can do this too.
-3. Start a flight. The game reads the file before every run. "Start in" in the menu picks the first room.
+3. Start a flight. The game reads the file before every run. `Start` in the menu picks the first room.
 
 If the file has a mistake, the game lists every problem with its room, element and value, and offers the built-in levels. Delete or rename `levels.json` to go back to them.
 
@@ -21,7 +21,7 @@ On a computer, this checks a file and flies `demoRoute` through each room:
 | `id`, `name` | A unique name, and the one the player sees |
 | `width`, `height` | Metres. Width 8 to 40, height 7 to 10 |
 | `background` | Optional scenery: `seeds`, `atlas`, `candles`, `flowers`, `pistons`, `clock`, `automata`, `flywheels` or `constellation`. It adapts to the elements of the room and never changes the rules |
-| `guide` | Optional hints on the screen: `steer` teaches tilting and braking, `dive` shows how to drop after two crashes |
+| `guide` | Optional hints on the screen: `steer` teaches tilting and braking, `dive` shows how to drop after two crashes, if the last one was in the upper half of the room |
 | `freeRetries` | Optional. `true` if a crash here costs no plane |
 | `start` | Where the plane starts again after a crash. In the first room, also where the run starts |
 | `exit` | Opening in the right wall, from `bottom` to `top`. `opensWith` is `"nothing"` or `"instrument"` |
